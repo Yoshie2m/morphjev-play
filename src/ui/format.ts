@@ -15,10 +15,21 @@ const FAILURE_TEXT: Readonly<Record<string, string>> = {
   missed_box: '箱に入らなかった',
   lost_cube: 'キューブを見失った',
   not_placed: '箱に入れられなかった',
+  // morphjev の書き出し（demo-0.2.0）の名前
+  postcondition_failed: 'ねらった状態にならなかった',
+  grasp_failed: 'つかみ損ねた',
+  grasp_slipped: 'キューブが手から滑った',
+  all_vetoed: '安全に動ける候補がなくなり、止まった',
+  collision: 'ぶつかった',
+  safety_violation: '安全の決まりを守れなかった',
+  step_limit: '決められた回数のうちに終わらなかった',
+  time_limit: '決められた時間のうちに終わらなかった',
+  unknown_state: 'いまの状態がわからなくなった',
 }
 
 export function failureText(code: string | null): string {
   if (!code) return ''
-  return FAILURE_TEXT[code] ?? code
+  // 知らない名前はそのまま出さず、うまくいかなかったことだけを言う。
+  return FAILURE_TEXT[code] ?? 'うまくいかなかった'
 }
 

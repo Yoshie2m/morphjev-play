@@ -98,7 +98,7 @@ npm install
 npm run dev
 ~~~
 
-エピソード JSON は morphjev 本体の書き出しスクリプトで作り、`public/episodes/` に置きます。書き出しスクリプトは morphjev 側で準備中です。
+エピソード JSON とシーンは morphjev 本体の書き出しスクリプトで作り、`public/episodes/` と `public/scene/` に置きます。いまは最初の公開に向けて、通常と外乱テスト（8 N・10 N）の3本だけを置いています。
 
 ## 公開する（Cloudflare Pages）
 

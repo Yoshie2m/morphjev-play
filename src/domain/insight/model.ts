@@ -1,4 +1,6 @@
-import type { Candidate, Frame, FrameSource, Step } from '../feed/model'
+import type { Candidate, Frame, FrameSource, PredictionLevel, Step } from '../feed/model'
+
+export type { PredictionLevel } from '../feed/model'
 
 // Insight（判断の見える化）コンテキスト：候補、選択、予測と結果の比べ方をパネル向けに整える。
 // 射、先読み、veto、事後条件などの言葉は morphjev の用語集に合わせる。
@@ -18,12 +20,13 @@ export function morphismLabel(m: string | null | undefined): string {
 }
 
 /** キューブの状態の並び（morphjev のオブジェクト）。 */
-export const OBJECT_STATES = ['Scene', 'PreGrasp', 'Holding', 'Placed'] as const
+export const OBJECT_STATES = ['Scene', 'PreGrasp', 'Holding', 'AboveTarget', 'Placed'] as const
 
 export const OBJECT_STATE_LABELS: Readonly<Record<string, string>> = {
   Scene: '置いてある',
   PreGrasp: 'つかむ直前',
   Holding: '持っている',
+  AboveTarget: '箱の上',
   Placed: '箱の中',
 }
 
@@ -40,15 +43,13 @@ export function stepAt(steps: readonly Step[], t: number): Step | null {
 // 公開する範囲（2026-12-30 に決定）：候補と選ばれた候補、veto の理由を言葉で出し、
 // 予測は「高・中・低」の目安だけを見せる。予測成功率やしきい値などの数値は画面に出さない。
 
-export type PredictionLevel = 'high' | 'mid' | 'low'
-
 export const PREDICTION_LEVEL_LABELS: Readonly<Record<PredictionLevel, string>> = {
   high: '高',
   mid: '中',
   low: '低',
 }
 
-/** 予測成功率を「高・中・低」の目安にする。 */
+/** 予測成功率を「高・中・低」の目安にする（古い仮データ用。公開する記録は最初から目安で書かれる）。 */
 export function predictionLevel(p: number | null): PredictionLevel | null {
   if (p === null || !Number.isFinite(p)) return null
   if (p >= 0.8) return 'high'
@@ -67,11 +68,21 @@ export function vetoReasonText(reason: string): string {
 
 const VETO_TEXT: Readonly<Record<string, string>> = {
   min_collision_distance: '机や箱にぶつかりそう',
+  min_distance: '机や箱にぶつかりそう',
   collision: '机や箱にぶつかりそう',
+  finger_clearance: '指が机や箱に当たりそう',
   joint_limit: '関節の動ける範囲を超えそう',
+  joint_speed: '関節を速く動かしすぎる',
   torque_limit: 'サーボの力が足りなそう',
+  ik_error: 'その姿勢がとれない',
+  workspace: '手が届かない',
   unreachable: '手が届かない',
   drop_risk: '落としそう',
+  unstable: '動きが安定しない',
+  type_mismatch: 'いまの状態では使えない動作',
+  preview_failed: '先読みができなかった',
+  horizon_truncated: '先読みの時間内に終わらない',
+  duration_contract: '時間がかかりすぎる',
 }
 
 export interface CandidateRow {
@@ -92,7 +103,7 @@ export function candidateRows(step: Step | null): CandidateRow[] {
     id: c.id,
     morphism: c.morphism,
     label: morphismLabel(c.morphism),
-    prediction: predictionLevel(c.preview.predictedSuccess),
+    prediction: c.preview.predictedLevel,
     vetoed: c.vetoed,
     vetoReasons: [...new Set(c.vetoReasons.map(vetoReasonText))],
     selected: c.id === selectedId,
@@ -112,7 +123,7 @@ export function predictionVsResult(step: Step | null, t: number): PredictionVsRe
   // 実行が終わるまでは結果を出さない。
   const done = t >= step.tEnd
   const met = done ? step.postconditionMet : null
-  const level = predictionLevel(step.predictedSuccess)
+  const level = step.predictedLevel
   return {
     prediction: level,
     postconditionMet: met,

@@ -1,0 +1,40 @@
+{
+ "schema_version": "demo-0.2.0",
+ "placeholder": false,
+ "default_preset": "normal",
+ "presets": [
+  {
+   "id": "normal",
+   "name": "通常",
+   "description": "何も変えない、基準の動き",
+   "knob": "基準",
+   "default_level": 0,
+   "levels": [
+    {
+     "level": 0,
+     "label": "基準",
+     "file": "normal/0.json"
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "name": "外乱テスト",
+   "description": "運ぶ途中で横から押す",
+   "knob": "押す力",
+   "default_level": 2,
+   "levels": [
+    {
+     "level": 2,
+     "label": "8 N",
+     "file": "push/2.json"
+    },
+    {
+     "level": 3,
+     "label": "10 N",
+     "file": "push/3.json"
+    }
+   ]
+  }
+ ]
+}

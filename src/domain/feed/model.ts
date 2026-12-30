@@ -37,12 +37,15 @@ export interface TrailPoint {
   readonly position: Vec3
 }
 
+/** 先読みの見込みの目安。公開する記録には予測成功率の数値を入れず、この 3 段階だけを書く。 */
+export type PredictionLevel = 'high' | 'mid' | 'low'
+
 export interface Candidate {
   readonly id: string
   readonly morphism: string
   readonly params: Readonly<Record<string, number | string | boolean | null>>
   readonly preview: {
-    readonly predictedSuccess: number | null
+    readonly predictedLevel: PredictionLevel | null
     readonly minCollisionDistanceM: number | null
     readonly durationS: number | null
   }
@@ -60,7 +63,7 @@ export interface Step {
   readonly selection: { readonly candidateId: string; readonly by: string } | null
   readonly executed: string | null
   readonly postconditionMet: boolean | null
-  readonly predictedSuccess: number | null
+  readonly predictedLevel: PredictionLevel | null
   readonly predictedDurationS: number | null
   readonly actualDurationS: number | null
   readonly stepFailure: string | null
