@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // 公開 URL。SNS の共有画像（og:image）は絶対 URL でないと読まれないので、ビルド時に index.html へ入れる。
-// 公開先は Cloudflare Pages の予定。URL が変わったら、ビルドの環境変数 SITE_URL で上書きする。
+// 公開先は Cloudflare Workers（静的アセット）。URL が変わったら、ビルドの環境変数 SITE_URL で上書きする。
 const SITE_URL = siteUrl(process.env.SITE_URL ?? 'https://morphjev-play.pages.dev/')
 
 function siteUrl(raw: string): string {

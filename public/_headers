@@ -1,4 +1,4 @@
-# Cloudflare Pages の応答ヘッダー（https://developers.cloudflare.com/pages/configuration/headers/）
+# Cloudflare Workers の静的アセットの応答ヘッダー（https://developers.cloudflare.com/workers/static-assets/headers/）
 # 段階2（ブラウザで動く MuJoCo のマルチスレッド版）に進むときは、/* に次の2行を足す。
 #   Cross-Origin-Opener-Policy: same-origin
 #   Cross-Origin-Embedder-Policy: require-corp

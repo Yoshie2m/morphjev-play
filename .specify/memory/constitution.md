@@ -1,16 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0（MINOR：原則 V に評価役の書き方の決まりを足し、原則 III に手法の名前を出してよいことを足した）
-- Modified principles:
-  - V. 安全を Jev の手柄にしない → V. 安全を評価役の手柄にしない（モデルの名前を出さず、型付きの判断を返す評価役として書く）
-  - III. 公開範囲を守る（圏論、減衰最小二乗法などの手法の名前は出してよい）
-- Added sections: なし
-- Removed sections: なし
-- Templates requiring updates:
-  - ✅ .specify/templates/plan-template.md（Constitution Check は憲法を参照するだけで、原則名を写していない）
-  - ✅ .specify/templates/spec-template.md、tasks-template.md（変更不要）
-  - ⚠ docs/glossary.md の「Jev」の項目は PR #8（評価役、型付きの判断）で直す
-- Follow-up TODOs: なし
+- Version change: 1.1.0 → 1.2.0（MINOR：Constraints の公開先を Cloudflare Pages から Cloudflare Workers の静的アセットに変えた）
+- Modified sections:
+  - Constraints：公開先は Cloudflare Workers（静的アセット）とする。ダッシュボードで Workers として設定したため
+- Templates: 変更なし
+- Follow-up: specs/001-episode-playback/spec.md の公開先の記述を合わせた
 -->
 # morphjev Play Constitution
 
@@ -67,7 +61,7 @@ veto や安全な停止を見せるときは、それがコード側の決定論
 - 段階1は静的ファイルだけで動く。サーバーを要する機能は、段階2以降の仕様で理由を書いてから足す。
 - 外部のモデルとライブラリ（SO-101 のモデル、MuJoCo）は、ライセンスと出典を配信物に同梱する。
 - このリポジトリのライセンスは Apache-2.0 とする。
-- 公開先は Cloudflare Pages とする。
+- 公開先は Cloudflare Workers（静的アセット。Worker のスクリプトは置かない）とする。
 - morphjev と morphjev Play は、TypeSafe AI とは関係のない独立したプロジェクトであることを保つ。
 
 ## Development Workflow
@@ -85,4 +79,4 @@ veto や安全な停止を見せるときは、それがコード側の決定論
 仕様・計画・タスクは、作るたびに憲法への適合を確認する（`/speckit-plan` の Constitution Check、`/speckit-analyze`）。
 morphjev 本体の憲法と食い違った場合は、本体の憲法を優先し、本憲法を直す。
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-30 | **Last Amended**: 2026-12-30
+**Version**: 1.2.0 | **Ratified**: 2026-12-30 | **Last Amended**: 2026-12-30

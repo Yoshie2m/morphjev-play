@@ -1,7 +1,7 @@
 // 公開用ビルドの見張り（憲法 I：公開するサイトに載せるのは morphjev で書き出した記録だけ）。
 //   node scripts/check-publish.mjs before  … ビルドの前。public/episodes/ と public/scene/ に本物の記録がそろっているか
 //   node scripts/check-publish.mjs after   … ビルドの後。dist/ から開発用の見本（samples/）を外し、仮データが残っていないか
-// どちらも、問題があれば理由を出して止まる（終了コード 1）。Cloudflare Pages ではビルドが失敗し、公開されない。
+// どちらも、問題があれば理由を出して止まる（終了コード 1）。Cloudflare ではビルドが失敗し、デプロイまで進まない。
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 

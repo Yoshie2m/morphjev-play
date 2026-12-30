@@ -2,7 +2,7 @@
 
 morphjev Play は、ロボット制御シミュレーション morphjev の動きを、ブラウザでさわって確かめられるデモサイトです。ロボットアーム（SO-101）がキューブを箱へ運ぶところに、滑りやすさやセンサーのノイズ、横から押す力を加えて、計画と実際の動きがどうずれ、どう立て直すかを見られます。
 
-> 公開URL：準備中（Cloudflare Pages で公開する予定です）
+> 公開URL：準備中（Cloudflare Workers で公開する予定です）
 
 ## できること
 
@@ -28,7 +28,7 @@ morphjev Play は、ロボット制御シミュレーション morphjev の動�
 
 制御の考え方と工夫は、サイト下部の解説で言葉で紹介します。制御のパラメータやしきい値の数値、本体の実験結果は載せません。morphjev 本体のリポジトリは公開していないため、このリポジトリは見せ方に集中します。
 
-使う技術：Vite、React、TypeScript、react-three-fiber（Three.js）。段階2では MuJoCo の WebAssembly 版を加えます。公開先は Cloudflare Pages です。
+使う技術：Vite、React、TypeScript、react-three-fiber（Three.js）。段階2では MuJoCo の WebAssembly 版を加えます。公開先は Cloudflare Workers（静的アセット）です。
 
 ## 開発の進め方（仕様駆動）
 
@@ -100,18 +100,19 @@ npm run dev
 
 エピソード JSON とシーンは morphjev 本体の書き出しスクリプトで作り、`public/episodes/` と `public/scene/` に置きます。いまは最初の公開に向けて、通常と外乱テスト（8 N・10 N）の3本だけを置いています。
 
-## 公開する（Cloudflare Pages）
+## 公開する（Cloudflare Workers）
 
-サイトは Cloudflare Pages に GitHub の main をつないで公開します。
+サイトは Cloudflare Workers の静的アセットとして、GitHub の main をつないで公開します。Worker のスクリプトはなく、`dist/` のファイルをそのまま配ります。設定は `wrangler.jsonc` にあります。
 
 | 項目 | 設定 |
 | --- | --- |
+| Worker の名前 | `morphjev-play`（`wrangler.jsonc` の `name` と同じにする） |
 | ビルドコマンド | `npm run build:publish` |
-| 出力先 | `dist` |
+| デプロイコマンド | `npx wrangler deploy` |
 | Node | 22（`.nvmrc`） |
-| 環境変数 | `SITE_URL`（独自のドメインにしたときだけ。既定は `https://morphjev-play.pages.dev/`） |
+| ビルドの変数 | `SITE_URL`（独自のドメインにしたときだけ） |
 
-- `npm run build:publish` は、`public/episodes/` と `public/scene/` に morphjev で書き出した記録がそろっていないとき、仮データが混じっているときに止まります。開発用の見本（`public/samples/`）は公開するサイトに入りません。
+- `npm run build:publish` は、`public/episodes/` と `public/scene/` に morphjev で書き出した記録がそろっていないとき、仮データが混じっているときに止まります。ビルドが止まると、デプロイまで進みません。開発用の見本（`public/samples/`）は公開するサイトに入りません。
 - 応答ヘッダーは `public/_headers` に書きます。段階2に進むときは、そこに COOP と COEP を足します。
 
 ## 状況
