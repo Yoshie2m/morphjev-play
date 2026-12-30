@@ -1,5 +1,6 @@
 import type {
   Candidate,
+  PredictionLevel,
   EpisodeMeta,
   Frame,
   FrameSource,
@@ -10,6 +11,7 @@ import type {
 } from '../../domain/feed/model'
 import type { Vec3 } from '../../domain/math'
 import { clamp, lerp, lerpVec3, slerp } from '../../domain/math'
+import { predictionLevel } from '../../domain/insight/model'
 import { bodyQuatFromMujoco, positionFromMujoco } from './coords'
 
 // 腐敗防止層：morphjev が書き出すエピソード JSON（設計メモの「JSONスキーマ案」、
@@ -236,7 +238,7 @@ function parseStep(s: Json, i: number): Step {
     selection: sel ? { candidateId: String(sel.candidate_id ?? ''), by: String(sel.by ?? '') } : null,
     executed: typeof o.executed === 'string' ? o.executed : null,
     postconditionMet: typeof o.postcondition_met === 'boolean' ? o.postcondition_met : null,
-    predictedSuccess: optNumber(o.predicted_success),
+    predictedLevel: readPredictionLevel(o),
     predictedDurationS: optNumber(o.predicted_duration_s),
     actualDurationS: optNumber(o.actual_duration_s),
     stepFailure: typeof o.step_failure === 'string' ? o.step_failure : null,
@@ -257,13 +259,23 @@ function parseCandidate(c: Json, where: string): Candidate {
     morphism: typeof o.morphism === 'string' ? o.morphism : '',
     params,
     preview: {
-      predictedSuccess: optNumber(preview.predicted_success),
+      predictedLevel: readPredictionLevel(preview),
       minCollisionDistanceM: optNumber(preview.min_collision_distance_m),
       durationS: optNumber(preview.duration_s),
     },
     vetoed: o.vetoed === true,
     vetoReasons: Array.isArray(o.veto_reasons) ? o.veto_reasons.map(String) : [],
   }
+}
+
+/**
+ * 先読みの見込み。demo-0.2.0 からは predicted_level（high / mid / low）だけが書かれる。
+ * 古い仮データ（demo-0.1.0）の predicted_success は、ここで目安に変えてから先へ渡す。
+ */
+function readPredictionLevel(o: Obj): PredictionLevel | null {
+  const level = o.predicted_level
+  if (level === 'high' || level === 'mid' || level === 'low') return level
+  return predictionLevel(optNumber(o.predicted_success))
 }
 
 function parseOutcome(o: Obj): Outcome {
