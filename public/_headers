@@ -1,0 +1,20 @@
+# Cloudflare Pages の応答ヘッダー（https://developers.cloudflare.com/pages/configuration/headers/）
+# 段階2（ブラウザで動く MuJoCo のマルチスレッド版）に進むときは、/* に次の2行を足す。
+#   Cross-Origin-Opener-Policy: same-origin
+#   Cross-Origin-Embedder-Policy: require-corp
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: SAMEORIGIN
+
+# ファイル名にハッシュが付くので、長く覚えさせてよい
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 記録は差し替えることがあるので、毎回確かめさせる
+/episodes/*
+  Cache-Control: public, max-age=0, must-revalidate
+/scene/*
+  Cache-Control: public, max-age=0, must-revalidate

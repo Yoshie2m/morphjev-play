@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:publish": "node scripts/check-publish.mjs before && VITE_DATA_ROOT= npm run build && node scripts/check-publish.mjs after",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "node scripts/build-tokens.mjs --check && vitest run",
@@ -29,5 +30,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

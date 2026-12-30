@@ -100,6 +100,20 @@ npm run dev
 
 エピソード JSON は morphjev 本体の書き出しスクリプトで作り、`public/episodes/` に置きます。書き出しスクリプトは morphjev 側で準備中です。
 
+## 公開する（Cloudflare Pages）
+
+サイトは Cloudflare Pages に GitHub の main をつないで公開します。
+
+| 項目 | 設定 |
+| --- | --- |
+| ビルドコマンド | `npm run build:publish` |
+| 出力先 | `dist` |
+| Node | 22（`.nvmrc`） |
+| 環境変数 | `SITE_URL`（独自のドメインにしたときだけ。既定は `https://morphjev-play.pages.dev/`） |
+
+- `npm run build:publish` は、`public/episodes/` と `public/scene/` に morphjev で書き出した記録がそろっていないとき、仮データが混じっているときに止まります。開発用の見本（`public/samples/`）は公開するサイトに入りません。
+- 応答ヘッダーは `public/_headers` に書きます。段階2に進むときは、そこに COOP と COEP を足します。
+
 ## 状況
 
 - [ ] 001 エピソードの再生（段階1）
