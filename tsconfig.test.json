@@ -5,10 +5,12 @@
     "types": [
       "vite/client",
       "node"
-    ]
+    ],
+    "allowJs": false
   },
   "include": [
     "src",
-    "tests"
+    "tests",
+    "scripts/build-tokens.d.mts"
   ]
 }

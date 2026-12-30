@@ -1,7 +1,8 @@
 import type { FrameSource } from '../../domain/feed/model'
 import { timelineSegments } from '../../domain/insight/model'
-import type { Clock } from '../../domain/playback/clock'
+import type { Clock, Speed } from '../../domain/playback/clock'
 import { SPEEDS } from '../../domain/playback/clock'
+import { Badge, Button, Segmented, Slider, Toggle } from '../components'
 import { clockText } from '../format'
 import { chooseSpeed, seekTo, togglePlaying } from '../state/appStore'
 import type { CameraView } from '../stage/views'
@@ -23,14 +24,9 @@ export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }:
   return (
     <div className="playback">
       <div className="playback-row">
-        <button
-          type="button"
-          className="button button-primary"
-          onClick={togglePlaying}
-          aria-label={clock.playing ? '一時停止' : '再生'}
-        >
+        <Button variant="primary" onClick={togglePlaying} label={clock.playing ? '一時停止' : '再生'}>
           {clock.playing ? <PauseIcon /> : <PlayIcon />}
-        </button>
+        </Button>
         <div className="timeline">
           <div className="timeline-bands" aria-hidden="true">
             {segments.map((s) => (
@@ -44,47 +40,41 @@ export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }:
               </span>
             ))}
           </div>
-          <input
-            type="range"
+          <Slider
             className="timeline-range"
+            label="再生位置"
             min={0}
             max={d}
             step={0.01}
             value={clock.t}
-            aria-label="再生位置"
-            aria-valuetext={`${clockText(clock.t)} / ${clockText(source.duration)}`}
-            onChange={(e) => seekTo(Number(e.currentTarget.value))}
+            valueText={`${clockText(clock.t)} / ${clockText(source.duration)}`}
+            onChange={seekTo}
           />
         </div>
         <span className="time" aria-hidden="true">
           {clockText(clock.t)} / {clockText(source.duration)}
         </span>
         {source.outcome && (
-          <span className={`result ${source.outcome.success ? 'is-success' : 'is-failure'}`}>
-            {source.outcome.success ? '結果：成功' : '結果：失敗'}
-          </span>
+          <Badge tone={source.outcome.success ? 'strong' : 'alert'}>{source.outcome.success ? '結果：成功' : '結果：失敗'}</Badge>
         )}
       </div>
       <div className="playback-row playback-options">
-        <div className="segmented" role="radiogroup" aria-label="速度">
-          {SPEEDS.map((s) => (
-            <button key={s} type="button" role="radio" aria-checked={clock.speed === s} onClick={() => chooseSpeed(s)}>
-              {s}倍
-            </button>
-          ))}
-        </div>
-        <div className="segmented" role="radiogroup" aria-label="視点">
-          {CAMERA_VIEWS.map((v) => (
-            <button key={v.id} type="button" role="radio" aria-checked={view === v.id} onClick={() => onView(v.id)}>
-              {v.label}
-            </button>
-          ))}
-        </div>
+        <Segmented<Speed>
+          label="速度"
+          options={SPEEDS.map((s) => ({ value: s, label: `${s}倍` }))}
+          value={clock.speed}
+          onChange={chooseSpeed}
+        />
+        <Segmented<CameraView>
+          label="視点"
+          options={CAMERA_VIEWS.map((v) => ({ value: v.id, label: v.label }))}
+          value={view}
+          onChange={onView}
+        />
         {source.ghostBodies.length > 0 ? (
-          <label className="toggle">
-            <input type="checkbox" checked={showGhost} onChange={(e) => onGhost(e.currentTarget.checked)} />
+          <Toggle checked={showGhost} onChange={onGhost}>
             ゴースト（指令した姿勢）
-          </label>
+          </Toggle>
         ) : (
           <span className="help">この記録には指令した姿勢（ゴースト）がありません。</span>
         )}

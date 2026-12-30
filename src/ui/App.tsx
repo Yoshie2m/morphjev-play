@@ -1,10 +1,13 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import wordmarkDark from '../assets/morphjev-play-wordmark-dark.svg'
+import { Badge } from './components'
 import { ControlPanel } from './panels/ControlPanel'
 import { InsightPanel } from './panels/InsightPanel'
 import { PlaybackBar } from './panels/PlaybackBar'
 import type { CameraView } from './stage/views'
 import { init, useAppState } from './state/appStore'
+
+// ロゴはデザインシステムの SVG をそのまま使う（暗いヘッダーには -dark 版）。
+const WORDMARK_DARK = `${import.meta.env.BASE_URL}brand/morphjev-play-wordmark-dark.svg`
 
 // 3D の部品（Three.js）は大きいので別に読み、パネルを先に出す。
 const SceneCanvas = lazy(() => import('./stage/SceneCanvas'))
@@ -23,18 +26,22 @@ export function App() {
   return (
     <div className="app">
       <header className="site-header">
-        <img src={wordmarkDark} alt="morphjev Play" className="wordmark" height={24} />
+        <h1 className="site-title">
+          <img src={WORDMARK_DARK} alt="morphjev Play" className="wordmark" width={144} height={24} />
+        </h1>
         <p className="tagline">ロボットアームを揺さぶって、計画と実際のずれを見てみましょう。</p>
         {source?.meta.placeholder && (
-          <span className="badge" title="morphjev 本体の書き出しではなく、画面を作るための仮のデータです">
-            仮データ
+          <span className="header-badge">
+            <Badge tone="play" title="morphjev 本体の書き出しではなく、画面を作るための仮のデータです">
+              仮データ
+            </Badge>
           </span>
         )}
       </header>
 
       <main className="first-view">
         <div className="stage-column">
-          <div className="stage card">
+          <div className="stage ds-card">
             {source && visual ? (
               <Suspense fallback={<p className="stage-message">3D を準備しています…</p>}>
                 <SceneCanvas source={source} visual={visual} view={view} playing={clock.playing} showGhost={showGhost} />
