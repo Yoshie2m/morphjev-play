@@ -1,0 +1,137 @@
+import { useSyncExternalStore } from 'react'
+import type { FrameSource } from '../../domain/feed/model'
+import type { SceneVisual } from '../../domain/feed/scene'
+import type { Clock, Speed } from '../../domain/playback/clock'
+import { advance, createClock, seek, setPlaying, setSpeed, switchEpisode } from '../../domain/playback/clock'
+import type { Catalog, Selection } from '../../domain/scenario/model'
+import { episodeFile, findPreset, initialSelection, selectLevel, selectPreset } from '../../domain/scenario/model'
+import { loadCatalog, loadEpisode, loadVisual, prefetchEpisode } from '../feed/loaders'
+
+// 画面全体の状態。ドメインの純粋な関数（clock、scenario）を呼んで状態を進めるだけにする。
+// 3D の描画は getState() を毎フレーム読み、React の再描画は再生中なら 1 秒に数回に抑える。
+
+export interface AppState {
+  readonly catalog: Catalog | null
+  readonly visual: SceneVisual | null
+  readonly selection: Selection | null
+  readonly source: FrameSource | null
+  readonly clock: Clock
+  readonly loading: boolean
+  readonly error: string | null
+}
+
+type Listener = () => void
+
+const PANEL_HZ = 12
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+let state: AppState = {
+  catalog: null,
+  visual: null,
+  selection: null,
+  source: null,
+  // 動きを減らす設定のときは、自分で再生を押すまで止めておく。
+  clock: createClock(0, { playing: !prefersReducedMotion }),
+  loading: true,
+  error: null,
+}
+const listeners = new Set<Listener>()
+let lastNotify = 0
+let loadToken = 0
+
+function set(patch: Partial<AppState>, opts: { throttle?: boolean } = {}): void {
+  state = { ...state, ...patch }
+  const now = performance.now()
+  if (opts.throttle && now - lastNotify < 1000 / PANEL_HZ) return
+  lastNotify = now
+  listeners.forEach((l) => l())
+}
+
+export const appStore = {
+  getState: (): AppState => state,
+  subscribe(l: Listener): () => void {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  },
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(appStore.subscribe, appStore.getState, appStore.getState)
+}
+
+// ---------- 操作 ----------
+
+let started = false
+
+export async function init(): Promise<void> {
+  // 開発時の StrictMode で 2 回呼ばれても、読み込みは 1 回にする。
+  if (started) return
+  started = true
+  try {
+    const [catalog, visual] = await Promise.all([loadCatalog(), loadVisual()])
+    const selection = initialSelection(catalog)
+    set({ catalog, visual, selection })
+    await showSelection(selection)
+    // 他のプリセットの既定の段階も先に読んでおく。
+    for (const p of catalog.presets) {
+      const lvl = p.levels.find((l) => l.level === p.defaultLevel)
+      if (lvl) prefetchEpisode(lvl.file)
+    }
+  } catch (e) {
+    set({ loading: false, error: errorText(e) })
+  }
+}
+
+async function showSelection(selection: Selection): Promise<void> {
+  const { catalog } = state
+  if (!catalog) return
+  const token = ++loadToken
+  set({ selection, loading: true, error: null })
+  try {
+    const source = await loadEpisode(episodeFile(catalog, selection))
+    if (token !== loadToken) return // もっと新しい選択がある
+    const clock = state.source ? switchEpisode(state.clock, source.duration) : { ...state.clock, duration: source.duration }
+    set({ source, clock, loading: false })
+    // 同じプリセットの他の段階を先に読み、スライダーを動かしたらすぐ切り替わるようにする。
+    findPreset(catalog, selection.presetId)?.levels.forEach((l) => prefetchEpisode(l.file))
+  } catch (e) {
+    if (token === loadToken) set({ loading: false, error: errorText(e) })
+  }
+}
+
+export function choosePreset(presetId: string): void {
+  if (!state.catalog || state.selection?.presetId === presetId) return
+  void showSelection(selectPreset(state.catalog, presetId))
+}
+
+export function chooseLevel(level: number): void {
+  if (!state.catalog || !state.selection) return
+  const next = selectLevel(state.catalog, state.selection, level)
+  if (next.level === state.selection.level) return
+  void showSelection(next)
+}
+
+export function togglePlaying(): void {
+  set({ clock: setPlaying(state.clock, !state.clock.playing) })
+}
+
+export function seekTo(t: number): void {
+  set({ clock: seek(state.clock, t) })
+}
+
+export function chooseSpeed(speed: Speed): void {
+  set({ clock: setSpeed(state.clock, speed) })
+}
+
+/** 実時間 dt 秒ぶん時計を進める。描画のループから呼ぶ。 */
+export function tick(dt: number): void {
+  if (!state.clock.playing || !state.source) return
+  const clock = advance(state.clock, Math.min(dt, 0.1))
+  // 終わりに着いたときは、すぐに知らせる（再生ボタンの表示を変えるため）。
+  set({ clock }, { throttle: clock.playing })
+}
+
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e)
+}

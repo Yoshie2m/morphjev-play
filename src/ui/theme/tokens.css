@@ -1,0 +1,50 @@
+/*
+ * morphjev Play デザインシステムの値（tokens.json、2026-12-30 の版）を CSS 変数にしたもの。
+ * 正はデザインシステムの tokens.json。値を変えるときはデザインシステムから先に直す。
+ */
+:root {
+  color-scheme: light dark;
+
+  --ground: #e9e7e2;
+  --surface: #ffffff;
+  --surface-muted: #f4f3f0;
+  --surface-inverse: #16181d;
+  --ink: #16181d;
+  --ink-muted: #5b5e66;
+  --ink-inverse: #ffffff;
+  --border: #dcdad4;
+  --play: #ff5a1f;
+  --play-strong: #b03808;
+  --on-play: #16181d;
+
+  --font-display: Outfit, 'Noto Sans JP', system-ui, sans-serif;
+  --font-body: 'Noto Sans JP', system-ui, sans-serif;
+
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-16: 64px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e0f12;
+    --surface: #1c1e24;
+    --surface-muted: #262931;
+    --surface-inverse: #16181d;
+    --ink: #f4f3f0;
+    --ink-muted: #a9acb4;
+    --ink-inverse: #ffffff;
+    --border: #353841;
+    --play: #ff5a1f;
+    --play-strong: #ff7a45;
+    --on-play: #16181d;
+  }
+}
