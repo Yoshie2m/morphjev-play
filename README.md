@@ -1,8 +1,8 @@
 # morphjev Play
 
-morphjev Play は、ロボット制御シミュレーション [morphjev](https://github.com/Yoshie2m/morphjev) の動きを、ブラウザでさわって確かめられるデモサイトです。ロボットアーム（SO-101）がキューブを箱へ運ぶところに、滑りやすさやセンサーのノイズ、横から押す力を加えて、計画と実際の動きがどうずれ、どう立て直すかを見られます。
+morphjev Play は、ロボット制御シミュレーション morphjev の動きを、ブラウザでさわって確かめられるデモサイトです。ロボットアーム（SO-101）がキューブを箱へ運ぶところに、滑りやすさやセンサーのノイズ、横から押す力を加えて、計画と実際の動きがどうずれ、どう立て直すかを見られます。
 
-> 公開URL：準備中
+> 公開URL：準備中（Cloudflare Pages で公開する予定です）
 
 ## できること
 
@@ -15,7 +15,7 @@ morphjev Play は、ロボット制御シミュレーション [morphjev](https:
 
 - プリセットごとに、強さを段階で選べます。
 - 半透明の「ゴースト」は指令した姿勢、実体のアームは実際の姿勢です。2つの差が、計画と実行のずれです。
-- 判断パネルでは、いまの動作の候補と、どれが選ばれたかを見られます。
+- 判断パネルでは、いまの動作の候補、どれが選ばれたか、安全確認で外された候補とその理由を見られます。うまくいく見込みは「高・中・低」の目安で示します。
 
 ## しくみ
 
@@ -26,9 +26,9 @@ morphjev Play は、ロボット制御シミュレーション [morphjev](https:
 | 段階1：記録の再生 | morphjev（Python と MuJoCo）で回したエピソードを書き出した JSON | 開発中 |
 | 段階2：リアルタイム | ブラウザで動く MuJoCo（公式 WebAssembly 版） | 計画中 |
 
-制御のしくみは morphjev 本体の [README](https://github.com/Yoshie2m/morphjev#readme) と [設計メモ](https://github.com/Yoshie2m/morphjev/blob/main/docs/design.md) にあります。このリポジトリは見せ方に集中します。
+制御の考え方と工夫は、サイト下部の解説で言葉で紹介します。制御のパラメータやしきい値の数値、本体の実験結果は載せません。morphjev 本体のリポジトリは公開していないため、このリポジトリは見せ方に集中します。
 
-使う技術：Vite、React、TypeScript、react-three-fiber（Three.js）。段階2では MuJoCo の WebAssembly 版を加えます。
+使う技術：Vite、React、TypeScript、react-three-fiber（Three.js）。段階2では MuJoCo の WebAssembly 版を加えます。公開先は Cloudflare Pages です。
 
 ## 開発の進め方（仕様駆動）
 
@@ -71,7 +71,7 @@ flowchart LR
 - ドメインのコード（`src/domain/`）は React、Three.js、MuJoCo を import しません。
 - morphjev の書き出し形式と MuJoCo の配列は、Feed の腐敗防止層（`src/adapters/`）でサイトのモデルに変えます。座標の向きと四元数の並びの違いも、ここだけで吸収します。
 - Stage と Insight は、Playback から今のフレームとステップを受け取るだけです。段階1から段階2に移っても書き換えません。
-- 射、先読み、veto、事後条件など morphjev と共通の言葉は、[morphjev の用語集](https://github.com/Yoshie2m/morphjev/blob/main/docs/glossary.md) に合わせます。
+- 射、先読み、veto、事後条件など morphjev と共通の言葉は、morphjev の用語に合わせます。本体は公開していないので、サイトで使う共通の言葉も [docs/glossary.md](docs/glossary.md) に短く載せます。
 
 ## リポジトリ構成
 
@@ -109,12 +109,12 @@ npm run dev
 
 ## 関連
 
-- [morphjev](https://github.com/Yoshie2m/morphjev)：シミュレーションと判断の本体
+- morphjev：シミュレーションと判断の本体（リポジトリは非公開）
 - 名前の書き方：正式名は morphjev Play（morphjev は文の頭でも小文字、Play だけ大文字）。URL とリポジトリ名は morphjev-play です。
 
 ## ライセンスと出典
 
-- このリポジトリ：（未定）
+- このリポジトリ：[Apache-2.0](LICENSE)
 - ロボットモデル：[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) の SO-101（Apache-2.0）。`public/scene/` に LICENSE を同梱します。
 - 物理エンジン：[MuJoCo](https://github.com/google-deepmind/mujoco)（Apache-2.0）
 - morphjev と morphjev Play は、TypeSafe AI とは関係のない独立したプロジェクトです。
