@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Badge } from './components'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { Explainer } from './explainer/Explainer'
 import { ControlPanel } from './panels/ControlPanel'
 import { InsightPanel } from './panels/InsightPanel'
@@ -48,9 +49,11 @@ export function App() {
         <div className="stage-column">
           <div className="stage ds-card">
             {source && visual ? (
-              <Suspense fallback={<p className="stage-message">3D を準備しています…</p>}>
-                <SceneCanvas source={source} visual={visual} view={view} playing={clock.playing} showGhost={showGhost} />
-              </Suspense>
+              <ErrorBoundary message="3D の表示を開けませんでした。ブラウザが WebGL に対応しているか確かめてください。" className="stage-message stage-fallback">
+                <Suspense fallback={<p className="stage-message">3D を準備しています…</p>}>
+                  <SceneCanvas source={source} visual={visual} view={view} playing={clock.playing} showGhost={showGhost} />
+                </Suspense>
+              </ErrorBoundary>
             ) : (
               <p className="stage-message" role="status">
                 {error ?? '読み込み中…'}
