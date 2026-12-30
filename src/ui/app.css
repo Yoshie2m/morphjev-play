@@ -1,4 +1,12 @@
-/* 画面の組み立て。値はデザインシステムの変数だけを使う。 */
+/* 画面の組み立て。値はデザインシステムのトークン（tokens.css）と部品の寸法（components.css）だけを使う。 */
+
+:root {
+  /* ヘッダーの高さ：ロゴ 24px（文字ロゴの最小 20px 以上）＋上下 space-3。 */
+  --header-height: calc(var(--space-6) + var(--space-3) * 2);
+  --logo-height: var(--space-6);
+  /* 横の列の幅（操作パネルと内部状態）。 */
+  --side-width: calc(var(--space-16) * 5);
+}
 
 .app {
   display: grid;
@@ -6,47 +14,46 @@
   min-height: 100dvh;
 }
 
-/* ---------- ヘッダー ---------- */
+/* ---------- ヘッダー：surface-inverse に ink-inverse、暗い背景用のロゴ ---------- */
 .site-header {
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  min-height: var(--header-height);
   padding: var(--space-3) var(--space-6);
   background: var(--surface-inverse);
   color: var(--ink-inverse);
 }
+.site-title {
+  margin: 0;
+  /* ロゴのまわりに、シンボルの幅の半分以上の余白を空ける。 */
+  padding-right: var(--space-3);
+  line-height: 0;
+}
 .wordmark {
   display: block;
-  height: 24px;
+  height: var(--logo-height);
   width: auto;
-  flex: none;
 }
 .tagline {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  opacity: 0.85;
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--ink-inverse);
 }
-.badge {
+.header-badge {
   margin-left: auto;
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--play);
-  color: var(--on-play);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
-  white-space: nowrap;
 }
 
 /* ---------- ファーストビュー（画面の 7 割が 3D） ---------- */
 .first-view {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(320px, 3fr);
+  grid-template-columns: minmax(0, 7fr) minmax(var(--side-width), 3fr);
   gap: var(--space-6);
   padding: var(--space-6);
-  height: calc(100dvh - 48px);
-  min-height: 560px;
+  height: calc(100dvh - var(--header-height));
+  min-height: calc(var(--space-16) * 9);
 }
 .stage-column {
   display: grid;
@@ -60,34 +67,25 @@
   gap: var(--space-6);
   min-height: 0;
   overflow-y: auto;
-  padding-right: 2px;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-.card-title {
-  margin: 0 0 var(--space-3);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
-}
 .sub-title {
   margin: var(--space-6) 0 var(--space-2);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.6;
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--type-label-weight);
   color: var(--ink-muted);
 }
 .help {
   margin: var(--space-2) 0 0;
-  font-size: 14px;
-  line-height: 1.6;
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
   color: var(--ink-muted);
 }
 
+/* ---------- 3D の舞台：カードの中の surface-muted、角は radius-md ではなくカードの radius-lg ---------- */
 .stage {
   position: relative;
   overflow: hidden;
@@ -113,7 +111,9 @@
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--play-strong);
-  font-size: 14px;
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .stage-caption {
   position: absolute;
@@ -124,26 +124,27 @@
   align-items: center;
   gap: var(--space-3);
   margin: 0;
-  padding: 2px var(--space-3);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.8;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: calc(var(--type-caption-line) * 1.2);
+  font-weight: var(--type-label-weight);
   pointer-events: none;
 }
 .legend {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 400;
+  gap: calc(var(--space-2) * 0.75);
+  font-weight: var(--type-caption-weight);
   color: var(--ink-muted);
 }
 .legend-ghost {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: calc(var(--radius-sm) / 2);
   background: var(--ink-muted);
   opacity: 0.35;
 }
@@ -164,55 +165,23 @@
   gap: var(--space-3);
 }
 .time {
-  font-size: 13px;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
-.result {
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.result.is-success {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
-}
-.result.is-failure {
-  border: 1px solid var(--play-strong);
-  color: var(--play-strong);
-}
-
-.button {
-  display: inline-grid;
-  place-items: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  cursor: pointer;
-}
-.button-primary {
-  border-color: var(--play);
-  background: var(--play);
-  color: var(--on-play);
-  padding: 0;
-}
-
 .timeline {
   position: relative;
   flex: 1;
-  height: 44px;
+  height: calc(var(--control-height) + var(--space-6));
 }
 .timeline-bands {
   position: absolute;
-  inset: 4px 0 auto;
-  height: 22px;
+  inset: 0 0 auto;
+  height: var(--space-6);
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--surface-muted);
@@ -223,27 +192,27 @@
   bottom: 0;
   display: flex;
   align-items: center;
-  padding-left: 6px;
+  padding-left: calc(var(--space-2) * 0.75);
   border-right: 2px solid var(--surface);
   overflow: hidden;
-  font-size: 13px;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
   line-height: 1;
   white-space: nowrap;
 }
-/* 射ごとの帯。明るさで見分けられるよう、濃さを段々にする。 */
-.band-approach {
+/* 射ごとの帯。色の違いだけでなく、明るさの段で見分けられるようにする。 */
+.band-approach,
+.band-place {
   background: var(--border);
+  color: var(--ink);
 }
 .band-grasp {
   background: var(--ink-muted);
-  color: var(--ink-inverse);
+  color: var(--surface);
 }
 .band-transport {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
-}
-.band-place {
-  background: var(--border);
+  background: var(--ink);
+  color: var(--surface);
 }
 .band-recover,
 .band-failed {
@@ -251,8 +220,8 @@
   color: var(--ink);
 }
 .band-label {
-  padding: 1px 4px;
-  border-radius: 4px;
+  padding: 1px calc(var(--space-2) / 2);
+  border-radius: calc(var(--radius-sm) / 2);
 }
 .band-recover .band-label,
 .band-failed .band-label {
@@ -261,70 +230,9 @@
 .timeline-range {
   position: absolute;
   inset: auto 0 0;
-  width: 100%;
-  margin: 0;
-  accent-color: var(--play-strong);
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-.segmented button {
-  min-height: 36px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font-size: 14px;
-  cursor: pointer;
-}
-.segmented button[aria-checked='true'] {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
-  font-weight: 700;
-}
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 14px;
-  cursor: pointer;
-}
-.toggle input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--play-strong);
 }
 
 /* ---------- 操作パネル ---------- */
-.controls,
-.insight {
-  padding: var(--space-6);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.chip {
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.chip[aria-checked='true'] {
-  border-color: var(--play);
-  background: var(--play);
-  color: var(--on-play);
-}
 .field {
   margin-top: var(--space-6);
 }
@@ -332,34 +240,22 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
 }
 .field-value {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 400;
+  font-weight: var(--type-body-weight);
   font-variant-numeric: tabular-nums;
 }
-.field input[type='range'] {
-  width: 100%;
-  margin: var(--space-2) 0 0;
-  accent-color: var(--play-strong);
-}
-.field input[type='range']:disabled {
-  opacity: 0.5;
-}
-.ticks {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
 .loading-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--ink-muted);
 }
 
@@ -371,68 +267,96 @@
 }
 .now-label {
   display: block;
-  font-size: 13px;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
   color: var(--ink-muted);
 }
+/* 射の名前は日本語なので heading-2（30px）。 */
 .now-value {
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--type-heading-2-family);
+  font-size: var(--type-heading-2-size);
+  line-height: var(--type-heading-2-line);
+  font-weight: var(--type-heading-2-weight);
 }
 .states {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(var(--space-2) / 2);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 .states li {
-  padding: 2px var(--space-2);
+  padding: calc(var(--space-2) / 4) var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface-muted);
   color: var(--ink-muted);
 }
 .states li[aria-current='step'] {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
-  font-weight: 700;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: var(--type-label-weight);
 }
 
 .candidates {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-caption-line);
 }
 .candidates th,
 .candidates td {
-  padding: 6px 4px;
+  padding: calc(var(--space-2) * 0.75) calc(var(--space-2) / 2);
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
 .candidates thead th {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
   color: var(--ink-muted);
 }
 .candidates tbody th {
-  font-weight: 700;
+  font-weight: var(--type-label-weight);
 }
 .candidates td:not(:last-child) {
   white-space: nowrap;
 }
+.candidates .is-selected th,
+.candidates .is-selected td {
+  background: var(--surface-muted);
+}
+.candidates .is-selected td:last-child {
+  font-weight: var(--type-label-weight);
+}
+.candidates .is-vetoed {
+  color: var(--ink-muted);
+}
+.candidates .is-vetoed td:last-child {
+  color: var(--play-strong);
+  font-weight: var(--type-label-weight);
+}
+.params {
+  display: block;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  color: var(--ink-muted);
+}
+
 .joints {
   display: grid;
-  gap: 6px;
+  gap: calc(var(--space-2) * 0.75);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
 }
 .joints li {
   display: grid;
@@ -446,7 +370,7 @@
 }
 .joint-bar {
   position: relative;
-  height: 8px;
+  height: var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface-muted);
   overflow: hidden;
@@ -458,86 +382,21 @@
   background: var(--ink-muted);
 }
 .joint-level {
-  font-weight: 700;
+  font-weight: var(--type-label-weight);
   text-align: center;
 }
-.candidates .is-selected th,
-.candidates .is-selected td {
-  background: var(--surface-muted);
-}
-.candidates .is-selected td:last-child {
-  font-weight: 700;
-}
-.candidates .is-vetoed {
-  color: var(--ink-muted);
-}
-.candidates .is-vetoed td:last-child {
-  color: var(--play-strong);
-  font-weight: 700;
-}
-.params {
-  display: block;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: var(--space-3);
-  margin: var(--space-3) 0 0;
-}
-.facts div {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-}
-.facts dt {
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-.facts dd {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.facts .is-surprise {
-  outline: 2px solid var(--play-strong);
-}
-.prediction {
-  display: inline-grid;
-  place-items: center;
-  min-width: 28px;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-}
-/* 高・中・低は色だけでなく、字と濃さでも見分けられるようにする。 */
-.prediction-high {
-  background: var(--surface-inverse);
-  color: var(--ink-inverse);
-}
-.prediction-mid {
-  background: var(--border);
-  color: var(--ink);
-}
-.prediction-low {
-  border: 1px solid var(--play-strong);
-  color: var(--play-strong);
-}
 .outcome {
   margin: var(--space-6) 0 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  font-weight: 700;
-}
-.outcome.is-success {
   background: var(--surface-muted);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
 }
 .outcome.is-failure {
-  background: var(--surface-muted);
   color: var(--play-strong);
 }
 
@@ -555,12 +414,19 @@
   }
   .stage {
     height: 56dvh;
-    min-height: 320px;
+    min-height: calc(var(--space-16) * 5);
   }
   .side-column {
     overflow: visible;
   }
   .tagline {
     display: none;
+  }
+}
+
+/* デスクトップでは、ページの外の余白を space-16 まで広げる。 */
+@media (min-width: 1600px) {
+  .first-view {
+    padding: var(--space-6) var(--space-16);
   }
 }

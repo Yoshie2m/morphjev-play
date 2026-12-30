@@ -1,10 +1,10 @@
-/*
- * morphjev Play デザインシステムの値（tokens.json、2026-12-30 の版）を CSS 変数にしたもの。
- * 正はデザインシステムの tokens.json。値を変えるときはデザインシステムから先に直す。
- */
+/* morphjev Play — generated from tokens.json */
+/* scripts/build-tokens.mjs が作る。手で直さず、デザインシステムの tokens.json を写してから作り直す。 */
+
 :root {
   color-scheme: light dark;
 
+  /* 色（light） */
   --ground: #e9e7e2;
   --surface: #ffffff;
   --surface-muted: #f4f3f0;
@@ -17,9 +17,43 @@
   --play-strong: #b03808;
   --on-play: #16181d;
 
+  /* 文字 */
   --font-display: Outfit, 'Noto Sans JP', system-ui, sans-serif;
   --font-body: 'Noto Sans JP', system-ui, sans-serif;
+  --type-display-xl-family: var(--font-display);
+  --type-display-xl-size: 56px;
+  --type-display-xl-line: 1.05;
+  --type-display-xl-weight: 800;
+  --type-display-md-family: var(--font-display);
+  --type-display-md-size: 32px;
+  --type-display-md-line: 1.1;
+  --type-display-md-weight: 700;
+  --type-heading-1-family: var(--font-body);
+  --type-heading-1-size: 46px;
+  --type-heading-1-line: 1.1;
+  --type-heading-1-weight: 700;
+  --type-heading-2-family: var(--font-body);
+  --type-heading-2-size: 30px;
+  --type-heading-2-line: 1.2;
+  --type-heading-2-weight: 700;
+  --type-body-family: var(--font-body);
+  --type-body-size: 17px;
+  --type-body-line: 1.7;
+  --type-body-weight: 400;
+  --type-label-family: var(--font-body);
+  --type-label-size: 15px;
+  --type-label-line: 1.5;
+  --type-label-weight: 700;
+  --type-small-family: var(--font-body);
+  --type-small-size: 14px;
+  --type-small-line: 1.6;
+  --type-small-weight: 400;
+  --type-caption-family: var(--font-body);
+  --type-caption-size: 13px;
+  --type-caption-line: 1.5;
+  --type-caption-weight: 400;
 
+  /* 余白 */
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -27,6 +61,7 @@
   --space-8: 32px;
   --space-16: 64px;
 
+  /* 角の丸み */
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 20px;
@@ -47,4 +82,54 @@
     --play-strong: #ff7a45;
     --on-play: #16181d;
   }
+}
+
+/* 文字スタイル */
+.type-display-xl {
+  font-family: var(--type-display-xl-family);
+  font-size: var(--type-display-xl-size);
+  line-height: var(--type-display-xl-line);
+  font-weight: var(--type-display-xl-weight);
+}
+.type-display-md {
+  font-family: var(--type-display-md-family);
+  font-size: var(--type-display-md-size);
+  line-height: var(--type-display-md-line);
+  font-weight: var(--type-display-md-weight);
+}
+.type-heading-1 {
+  font-family: var(--type-heading-1-family);
+  font-size: var(--type-heading-1-size);
+  line-height: var(--type-heading-1-line);
+  font-weight: var(--type-heading-1-weight);
+}
+.type-heading-2 {
+  font-family: var(--type-heading-2-family);
+  font-size: var(--type-heading-2-size);
+  line-height: var(--type-heading-2-line);
+  font-weight: var(--type-heading-2-weight);
+}
+.type-body {
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-body-weight);
+}
+.type-label {
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.type-small {
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--type-small-weight);
+}
+.type-caption {
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--type-caption-weight);
 }

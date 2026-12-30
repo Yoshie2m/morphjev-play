@@ -1,0 +1,316 @@
+/*
+ * 部品（ボタン、チップ、スライダーなど）。デザインシステムにまだ部品が無いので、
+ * そのトークン（色、文字、余白、角）だけを使ってここで作る。数値の寸法もトークンから組み立てる。
+ * デザインシステムに部品を足すときは、このファイルが下書きになる。
+ */
+:root {
+  /* 押せる部品の高さ。指で押しやすい 44px（space-8 + space-3）。 */
+  --control-height: calc(var(--space-8) + var(--space-3));
+  /* 小さめの部品（区切りボタンの中身、チップ）。 */
+  --control-height-sm: calc(var(--space-8) + var(--space-2) / 2);
+  --control-border: 1px solid var(--border);
+  --focus-ring: 3px solid var(--play-strong);
+  --track-height: var(--space-2);
+  --thumb-size: calc(var(--space-4) + var(--space-2) / 2);
+}
+
+/* ---------- カード ---------- */
+.ds-card {
+  background: var(--surface);
+  border: var(--control-border);
+  border-radius: var(--radius-lg);
+}
+.ds-card-padded {
+  padding: var(--space-6);
+}
+.ds-card-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+
+/* ---------- ボタン ---------- */
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--control-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+}
+.ds-button:hover {
+  background: var(--surface-muted);
+}
+/* メインボタン：play の塗りに on-play の文字（白は使わない）。 */
+.ds-button-primary {
+  border-color: var(--play);
+  background: var(--play);
+  color: var(--on-play);
+}
+.ds-button-primary:hover {
+  background: var(--play);
+  border-color: var(--play-strong);
+}
+.ds-button-icon {
+  padding: 0;
+}
+.ds-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---------- チップ（ひとつ選ぶ） ---------- */
+.ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ds-chip {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  border: var(--control-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+}
+.ds-chip:hover {
+  background: var(--surface-muted);
+}
+/* 選んだ状態は ink の塗りに surface の文字。明るい・暗いテーマのどちらでも 4.5:1 以上。 */
+.ds-chip[aria-checked='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* ---------- 区切りボタン（速度、視点） ---------- */
+.ds-segmented {
+  display: inline-flex;
+  padding: calc(var(--space-2) / 2);
+  border: var(--control-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.ds-segmented button {
+  min-height: calc(var(--control-height) - var(--space-2));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--type-small-weight);
+  cursor: pointer;
+}
+.ds-segmented button[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: var(--type-label-weight);
+}
+
+/* ---------- スライダー ---------- */
+.ds-slider {
+  --fill: 0%;
+  width: 100%;
+  height: var(--control-height);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ds-slider:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.ds-slider::-webkit-slider-runnable-track {
+  height: var(--track-height);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--ink) var(--fill), var(--border) var(--fill));
+}
+.ds-slider::-moz-range-track {
+  height: var(--track-height);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.ds-slider::-moz-range-progress {
+  height: var(--track-height);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+}
+.ds-slider::-webkit-slider-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: calc((var(--track-height) - var(--thumb-size)) / 2);
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  -webkit-appearance: none;
+}
+.ds-slider::-moz-range-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+}
+.ds-slider:focus-visible {
+  outline: none;
+}
+.ds-slider:focus-visible::-webkit-slider-thumb {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.ds-slider:focus-visible::-moz-range-thumb {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.ds-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--ink-muted);
+}
+.ds-ticks span[aria-current='true'] {
+  color: var(--ink);
+  font-weight: var(--type-label-weight);
+}
+
+/* ---------- 切り替え（ゴーストの表示） ---------- */
+.ds-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-family: var(--type-small-family);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  cursor: pointer;
+}
+.ds-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ds-toggle-track {
+  position: relative;
+  flex: none;
+  width: calc(var(--space-8) + var(--space-2));
+  height: calc(var(--space-6) - var(--space-2) / 4);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.ds-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-2) / 4);
+  left: calc(var(--space-2) / 4);
+  width: calc(var(--space-4) + var(--space-2) / 2);
+  height: calc(var(--space-4) + var(--space-2) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  transition: transform 0.15s ease;
+}
+.ds-toggle input:checked + .ds-toggle-track {
+  background: var(--ink);
+}
+.ds-toggle input:checked + .ds-toggle-track::after {
+  transform: translateX(calc(var(--space-4) + var(--space-2) / 4));
+}
+.ds-toggle input:focus-visible + .ds-toggle-track {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- 印（バッジ、目安） ---------- */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: calc(var(--type-caption-line) * 1.2);
+  font-weight: var(--type-label-weight);
+  white-space: nowrap;
+}
+.ds-badge-play {
+  background: var(--play);
+  color: var(--on-play);
+}
+.ds-badge-strong {
+  background: var(--ink);
+  color: var(--surface);
+}
+.ds-badge-muted {
+  background: var(--border);
+  color: var(--ink);
+}
+/* 注意を引く印。色だけでなく枠でも見分けられるようにする。 */
+.ds-badge-alert {
+  border: 1px solid var(--play-strong);
+  color: var(--play-strong);
+}
+.ds-badge-quiet {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  font-weight: var(--type-caption-weight);
+}
+
+/* ---------- 項目と値 ---------- */
+.ds-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-16) * 1.75), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+.ds-fact {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+.ds-fact dt {
+  font-family: var(--type-caption-family);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  color: var(--ink-muted);
+}
+.ds-fact dd {
+  margin: 0;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+}
+.ds-fact-alert {
+  outline: 2px solid var(--play-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-toggle-track::after {
+    transition: none;
+  }
+}

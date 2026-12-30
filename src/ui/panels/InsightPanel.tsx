@@ -12,6 +12,8 @@ import {
   stepAt,
 } from '../../domain/insight/model'
 import type { PredictionLevel } from '../../domain/insight/model'
+import { Badge, Card, Fact, Facts } from '../components'
+import type { BadgeTone } from '../components'
 import { failureText } from '../format'
 
 interface Props {
@@ -37,11 +39,7 @@ export function InsightPanel({ source, t }: Props) {
   const gripping = (frame.gripForceN ?? 0) > 0.05
 
   return (
-    <section className="card insight" aria-labelledby="insight-title">
-      <h2 id="insight-title" className="card-title">
-        内部状態
-      </h2>
-
+    <Card title="内部状態" className="insight">
       <div className="now">
         <div>
           <span className="now-label">いまの射</span>
@@ -86,37 +84,27 @@ export function InsightPanel({ source, t }: Props) {
       )}
 
       {pvr && (
-        <dl className="facts">
-          <div>
-            <dt>選んだ候補の見込み</dt>
-            <dd>
-              <PredictionChip level={pvr.prediction} />
-            </dd>
-          </div>
-          <div className={pvr.surprised ? 'is-surprise' : undefined}>
-            <dt>結果</dt>
-            <dd>
+        <Facts>
+          <Fact term="選んだ候補の見込み">
+            <PredictionChip level={pvr.prediction} />
+          </Fact>
+          <Fact term="結果" alert={pvr.surprised}>
               {pvr.postconditionMet === null
                 ? '実行中'
                 : pvr.postconditionMet
                   ? 'できた'
                   : `できなかった（${failureText(step?.stepFailure ?? null)}）`}
-            </dd>
-          </div>
-        </dl>
+          </Fact>
+        </Facts>
       )}
 
       <h3 className="sub-title">力</h3>
-      <dl className="facts">
-        <div>
-          <dt>つかむ力</dt>
-          <dd>{gripping ? 'つかんでいる' : '離している'}</dd>
-        </div>
-        <div className={push > 0 ? 'is-surprise' : undefined}>
-          <dt>外乱（横から押す力）</dt>
-          <dd>{push > 0 ? '押されている' : 'なし'}</dd>
-        </div>
-      </dl>
+      <Facts>
+        <Fact term="つかむ力">{gripping ? 'つかんでいる' : '離している'}</Fact>
+        <Fact term="外乱（横から押す力）" alert={push > 0}>
+          {push > 0 ? '押されている' : 'なし'}
+        </Fact>
+      </Facts>
 
       <h3 className="sub-title">関節（指令と実際のずれ）</h3>
       <ul className="joints">
@@ -138,11 +126,14 @@ export function InsightPanel({ source, t }: Props) {
             : `${failureText(source.outcome.failureReason)}。プリセットを変えてもう一度。`}
         </p>
       )}
-    </section>
+    </Card>
   )
 }
 
+const PREDICTION_TONES: Readonly<Record<PredictionLevel, BadgeTone>> = { high: 'strong', mid: 'muted', low: 'alert' }
+
+/** 見込みの高・中・低。色だけでなく字と濃さでも見分けられる。 */
 function PredictionChip({ level }: { level: PredictionLevel | null }) {
   if (!level) return <>—</>
-  return <span className={`prediction prediction-${level}`}>{PREDICTION_LEVEL_LABELS[level]}</span>
+  return <Badge tone={PREDICTION_TONES[level]}>{PREDICTION_LEVEL_LABELS[level]}</Badge>
 }
