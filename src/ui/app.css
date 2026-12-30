@@ -412,8 +412,10 @@
   .stage-column {
     grid-template-rows: auto auto;
   }
+  /* svh はアドレスバーが出ている時の高さ。dvh だとスクロールのたびに 3D の大きさが変わってしまう。 */
   .stage {
-    height: 56dvh;
+    height: 56vh;
+    height: 56svh;
     min-height: calc(var(--space-16) * 5);
   }
   .side-column {
@@ -421,6 +423,39 @@
   }
   .tagline {
     display: none;
+  }
+  .site-header {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* 指で操作する画面：3D の上でも縦になぞればページがスクロールする。
+   横になぞると回転、2 本指で拡大・縮小。OrbitControls が touch-action を none にするので !important で上書きする。 */
+@media (pointer: coarse) {
+  .stage-canvas,
+  .stage-canvas canvas {
+    touch-action: pan-y !important;
+  }
+}
+
+/* スマホの幅：時間軸を 1 段目にまるごと使い、再生ボタン・時刻・結果を 2 段目に並べる。 */
+@media (max-width: 640px) {
+  .playback-row {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .timeline {
+    order: -1;
+    flex: 1 1 100%;
+  }
+  .playback-row > .ds-badge {
+    margin-left: auto;
+  }
+  .side-column .ds-card-padded {
+    padding: var(--space-4);
+  }
+  .stage-caption {
+    max-width: calc(100% - var(--space-4) * 2);
   }
 }
 

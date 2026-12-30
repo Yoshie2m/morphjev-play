@@ -77,14 +77,28 @@ export async function init(): Promise<void> {
     const selection = initialSelection(catalog)
     set({ catalog, visual, selection })
     await showSelection(selection)
-    // 他のプリセットの既定の段階も先に読んでおく。
-    for (const p of catalog.presets) {
-      const lvl = p.levels.find((l) => l.level === p.defaultLevel)
-      if (lvl) prefetchEpisode(lvl.file)
-    }
+    // 他のプリセットの既定の段階も先に読んでおく。最初の表示（3D の部品）と取り合わないよう、
+    // 手が空いてから。データ節約の設定をしている人には先読みしない。
+    whenIdle(() => {
+      if (saveDataOn()) return
+      for (const p of catalog.presets) {
+        const lvl = p.levels.find((l) => l.level === p.defaultLevel)
+        if (lvl) prefetchEpisode(lvl.file)
+      }
+    })
   } catch (e) {
     set({ loading: false, error: errorText(e) })
   }
+}
+
+function whenIdle(fn: () => void): void {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 3000 })
+  else setTimeout(fn, 1000)
+}
+
+function saveDataOn(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  return c?.saveData === true
 }
 
 async function showSelection(selection: Selection): Promise<void> {

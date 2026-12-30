@@ -37,6 +37,7 @@ export default function SceneCanvas({ source, visual, view, playing, showGhost }
 
   return (
     <Canvas
+      className="stage-canvas"
       // 止まっているときは、操作や時刻の移動があったときだけ描く。
       frameloop={playing || view === 'hand' ? 'always' : 'demand'}
       dpr={[1, 2]}

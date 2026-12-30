@@ -10,7 +10,11 @@ import { init, useAppState } from './state/appStore'
 const WORDMARK_DARK = `${import.meta.env.BASE_URL}brand/morphjev-play-wordmark-dark.svg`
 
 // 3D の部品（Three.js）は大きいので別に読み、パネルを先に出す。
-const SceneCanvas = lazy(() => import('./stage/SceneCanvas'))
+// 読み始めはデータを待たずに今すぐ。描くのはデータが届いてからでも、取りに行くのは並行にする。
+const sceneModule = import('./stage/SceneCanvas')
+// 失敗は描くとき（lazy）に表に出る。ここでは「処理されていない失敗」の警告だけを止める。
+sceneModule.catch(() => undefined)
+const SceneCanvas = lazy(() => sceneModule)
 
 export function App() {
   const state = useAppState()
