@@ -35,11 +35,12 @@ export function parseEpisode(json: Json): FrameSource {
     throw new EpisodeFormatError(`schema_version ${schemaVersion} には対応していません`)
   }
   const rawMeta = asObj(root.meta, 'meta')
-  if (rawMeta.quat_order !== undefined && rawMeta.quat_order !== 'wxyz') {
-    throw new EpisodeFormatError('quat_order は wxyz だけに対応しています')
+  // 座標の向きと四元数の並びは、書かれたとおりに解釈する。書かれていなければ再生しない。
+  if (rawMeta.quat_order !== 'wxyz') {
+    throw new EpisodeFormatError(rawMeta.quat_order === undefined ? 'meta.quat_order がありません' : 'quat_order は wxyz だけに対応しています')
   }
-  if (rawMeta.up_axis !== undefined && rawMeta.up_axis !== 'z') {
-    throw new EpisodeFormatError('up_axis は z だけに対応しています')
+  if (rawMeta.up_axis !== 'z') {
+    throw new EpisodeFormatError(rawMeta.up_axis === undefined ? 'meta.up_axis がありません' : 'up_axis は z だけに対応しています')
   }
 
   const bodies = asStringArray(root.bodies, 'bodies')

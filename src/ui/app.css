@@ -170,6 +170,22 @@
   white-space: nowrap;
 }
 
+.result {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.result.is-success {
+  background: var(--surface-inverse);
+  color: var(--ink-inverse);
+}
+.result.is-failure {
+  border: 1px solid var(--play-strong);
+  color: var(--play-strong);
+}
+
 .button {
   display: inline-grid;
   place-items: center;
@@ -385,8 +401,7 @@
   font-weight: 700;
 }
 
-.candidates,
-.joints {
+.candidates {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
@@ -394,32 +409,57 @@
   font-variant-numeric: tabular-nums;
 }
 .candidates th,
-.candidates td,
-.joints th,
-.joints td {
+.candidates td {
   padding: 6px 4px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
-.candidates thead th,
-.joints thead th {
+.candidates thead th {
   font-size: 13px;
   font-weight: 400;
   color: var(--ink-muted);
 }
-.candidates tbody th,
-.joints tbody th {
+.candidates tbody th {
   font-weight: 700;
 }
-.joints tbody th {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  font-weight: 400;
-}
-.candidates td:not(:last-child),
-.joints td {
+.candidates td:not(:last-child) {
   white-space: nowrap;
+}
+.joints {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.joints li {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 1.5em;
+  align-items: center;
+  gap: var(--space-2);
+}
+.joint-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-muted);
+}
+.joint-bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.joint-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink-muted);
+}
+.joint-level {
+  font-weight: 700;
+  text-align: center;
 }
 .candidates .is-selected th,
 .candidates .is-selected td {

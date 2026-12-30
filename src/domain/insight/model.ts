@@ -140,19 +140,44 @@ export function timelineSegments(source: FrameSource): TimelineSegment[] {
   }))
 }
 
+export type DeviationLevel = 'small' | 'mid' | 'large'
+
+export const DEVIATION_LEVEL_LABELS: Readonly<Record<DeviationLevel, string>> = {
+  small: '小',
+  mid: '中',
+  large: '大',
+}
+
+/** 指令と実際の関節角のずれの大きさの目安（画面には数値を出さない）。 */
+export function deviationLevel(errorRad: number | null): DeviationLevel | null {
+  if (errorRad === null) return null
+  const deg = (Math.abs(errorRad) * 180) / Math.PI
+  if (deg < 1) return 'small'
+  if (deg < 4) return 'mid'
+  return 'large'
+}
+
+/** ずれの棒の長さ（0〜1）。10° で振り切る。 */
+export function deviationRatio(errorRad: number | null): number {
+  if (errorRad === null) return 0
+  return Math.min(1, (Math.abs(errorRad) * 180) / Math.PI / 10)
+}
+
 export interface JointRow {
   readonly name: string
   readonly command: number | null
   readonly actual: number | null
   /** 指令と実際の差（rad）。 */
   readonly error: number | null
+  readonly deviation: DeviationLevel | null
 }
 
 export function jointRows(source: FrameSource, frame: Frame): JointRow[] {
   return source.joints.map((name, i) => {
     const cmd = finite(frame.jointCommand[i])
     const act = finite(frame.jointActual[i])
-    return { name, command: cmd, actual: act, error: cmd !== null && act !== null ? act - cmd : null }
+    const error = cmd !== null && act !== null ? act - cmd : null
+    return { name, command: cmd, actual: act, error, deviation: deviationLevel(error) }
   })
 }
 

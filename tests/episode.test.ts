@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { EpisodeFormatError, parseEpisode, parseVisual } from '../src/adapters/morphjev-export'
 
-const PUBLIC = join(__dirname, '..', 'public')
+const PUBLIC = join(__dirname, '..', 'public', 'samples')
 const readJson = (p: string) => JSON.parse(readFileSync(join(PUBLIC, p), 'utf8')) as unknown
 
 function minimal(over: Record<string, unknown> = {}) {
@@ -66,8 +66,8 @@ describe('エピソード JSON の読み込み', () => {
     const v = parseVisual(readJson('scene/visual.json'), '/scene/')
     expect(v.bodies.get('cube')?.length).toBe(1)
     expect(v.world.length).toBeGreaterThan(0)
-    expect(() => parseVisual({ bodies: { a: [{ type: 'mesh', mesh: '../x.stl' }] } }, '/scene/')).toThrow()
-    const m = parseVisual({ bodies: { a: [{ type: 'mesh', mesh: 'assets/base.stl' }] } }, '/scene/')
+    expect(() => parseVisual({ quat_order: 'wxyz', up_axis: 'z', bodies: { a: [{ type: 'mesh', mesh: '../x.stl' }] } }, '/scene/')).toThrow()
+    const m = parseVisual({ quat_order: 'wxyz', up_axis: 'z', bodies: { a: [{ type: 'mesh', mesh: 'assets/base.stl' }] } }, '/scene/')
     expect(m.bodies.get('a')?.[0]?.shape).toEqual({ kind: 'mesh', url: '/scene/assets/base.stl', scale: [1, 1, 1] })
   })
 })

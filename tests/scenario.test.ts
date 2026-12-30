@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { episodeFile, initialSelection, parseCatalog, selectLevel, selectPreset } from '../src/domain/scenario/model'
 
-const catalog = parseCatalog(JSON.parse(readFileSync(join(__dirname, '..', 'public', 'episodes', 'index.json'), 'utf8')))
+const catalog = parseCatalog(JSON.parse(readFileSync(join(__dirname, '..', 'public', 'samples', 'episodes', 'index.json'), 'utf8')))
 
 describe('プリセットと段階', () => {
   it('4 つのプリセットがあり、最初は「通常」', () => {

@@ -1,17 +1,5 @@
 // 数字は単位つきで書く（デザインシステムの声のトーン）。
 
-export function deg(rad: number | null, digits = 1): string {
-  return rad === null ? '—' : `${((rad * 180) / Math.PI).toFixed(digits)}°`
-}
-
-export function newton(n: number | null, digits = 1): string {
-  return n === null ? '—' : `${n.toFixed(digits)} N`
-}
-
-export function seconds(s: number | null, digits = 2): string {
-  return s === null ? '—' : `${s.toFixed(digits)} 秒`
-}
-
 /** 0:07.4 のような再生位置。 */
 export function clockText(s: number): string {
   const m = Math.floor(s / 60)

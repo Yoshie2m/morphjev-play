@@ -11,8 +11,8 @@ type Obj = Record<string, unknown>
 export function parseVisual(json: unknown, baseUrl: string): SceneVisual {
   if (!json || typeof json !== 'object') throw new EpisodeFormatError('visual.json がオブジェクトではありません')
   const root = json as Obj
-  if (root.quat_order !== undefined && root.quat_order !== 'wxyz') {
-    throw new EpisodeFormatError('visual.json の quat_order は wxyz だけに対応しています')
+  if (root.quat_order !== 'wxyz' || root.up_axis !== 'z') {
+    throw new EpisodeFormatError('visual.json の quat_order は wxyz、up_axis は z だけに対応しています（書かれていなければ読みません）')
   }
   const bodies = new Map<string, VisualGeom[]>()
   if (root.bodies && typeof root.bodies === 'object') {

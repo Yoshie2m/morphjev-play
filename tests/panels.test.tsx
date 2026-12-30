@@ -9,7 +9,7 @@ import { ControlPanel } from '../src/ui/panels/ControlPanel'
 import { InsightPanel } from '../src/ui/panels/InsightPanel'
 import { PlaybackBar } from '../src/ui/panels/PlaybackBar'
 
-const PUBLIC = join(__dirname, '..', 'public')
+const PUBLIC = join(__dirname, '..', 'public', 'samples')
 const read = (p: string) => JSON.parse(readFileSync(join(PUBLIC, p), 'utf8')) as unknown
 
 describe('パネルが描ける', () => {
@@ -32,8 +32,9 @@ describe('パネルが描ける', () => {
   it('内部状態のパネルは、数値の予測やしきい値を出さない', () => {
     for (const t of [0, 1, 2.5, 4, 6, 9, src.duration]) {
       const html = renderToString(<InsightPanel source={src} t={seek(createClock(src.duration), t).t} />)
-      expect(html).toContain('候補と選択')
-      expect(html).not.toMatch(/\d+%|\d+(\.\d+)?\s*mm|しきい値/)
+      const text = html.replace(/<[^>]*>/g, ' ') // 見える文字だけを調べる
+      expect(text).toContain('候補と選択')
+      expect(text).not.toMatch(/\d+%|\d+(\.\d+)?\s*(mm|N|°|rad)|しきい値/)
     }
   })
 })

@@ -59,6 +59,11 @@ export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }:
         <span className="time" aria-hidden="true">
           {clockText(clock.t)} / {clockText(source.duration)}
         </span>
+        {source.outcome && (
+          <span className={`result ${source.outcome.success ? 'is-success' : 'is-failure'}`}>
+            {source.outcome.success ? '結果：成功' : '結果：失敗'}
+          </span>
+        )}
       </div>
       <div className="playback-row playback-options">
         <div className="segmented" role="radiogroup" aria-label="速度">
@@ -75,10 +80,14 @@ export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }:
             </button>
           ))}
         </div>
-        <label className="toggle">
-          <input type="checkbox" checked={showGhost} onChange={(e) => onGhost(e.currentTarget.checked)} />
-          ゴースト（指令した姿勢）
-        </label>
+        {source.ghostBodies.length > 0 ? (
+          <label className="toggle">
+            <input type="checkbox" checked={showGhost} onChange={(e) => onGhost(e.currentTarget.checked)} />
+            ゴースト（指令した姿勢）
+          </label>
+        ) : (
+          <span className="help">この記録には指令した姿勢（ゴースト）がありません。</span>
+        )}
       </div>
     </div>
   )

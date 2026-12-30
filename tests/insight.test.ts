@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { parseEpisode } from '../src/adapters/morphjev-export'
 import { candidateRows, predictionLevel, predictionVsResult, stepAt, timelineSegments, vetoReasonText } from '../src/domain/insight/model'
 
-const load = (p: string) => parseEpisode(JSON.parse(readFileSync(join(__dirname, '..', 'public', 'episodes', p), 'utf8')))
+const load = (p: string) => parseEpisode(JSON.parse(readFileSync(join(__dirname, '..', 'public', 'samples', 'episodes', p), 'utf8')))
 
 describe('判断の見える化', () => {
   it('予測は高・中・低の目安にする', () => {

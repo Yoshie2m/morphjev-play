@@ -68,6 +68,10 @@ export async function init(): Promise<void> {
   // 開発時の StrictMode で 2 回呼ばれても、読み込みは 1 回にする。
   if (started) return
   started = true
+  // タブが隠れたら一時停止する。戻っても勝手に先へは進めない。
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.clock.playing) set({ clock: setPlaying(state.clock, false) })
+  })
   try {
     const [catalog, visual] = await Promise.all([loadCatalog(), loadVisual()])
     const selection = initialSelection(catalog)

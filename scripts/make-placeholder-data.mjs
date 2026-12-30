@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// 仮データを作るスクリプト：public/scene/visual.json、public/episodes/index.json、
-// public/episodes/<preset>/<level>.json を書き出す。
+// 仮データ（開発用の見本）を作るスクリプト：public/samples/ の下に
+// scene/visual.json、episodes/index.json、episodes/<preset>/<level>.json を書き出す。
+// 見本は見本と分かる場所（samples/）に置き、公開するサイトには載せない（憲法 I）。
 //
 // 本物のデータは morphjev 本体の書き出しスクリプト（scripts/export_demo.py、準備中）が作る。
 // これはサイトの土台を動かすための作り物で、物理は簡単な近似、判断の値は手で決めたものです。
@@ -26,7 +27,7 @@ import {
 } from './so101-kinematics.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT = join(ROOT, 'public')
+const OUT = join(ROOT, 'public', 'samples')
 const DT = 0.035
 const CUBE_HALF = 0.015
 const CUBE_HOME = [0.23, 0.07, CUBE_HALF]
