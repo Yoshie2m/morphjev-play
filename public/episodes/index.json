@@ -18,12 +18,75 @@
    ]
   },
   {
+   "id": "ice",
+   "name": "氷の上",
+   "description": "机やキューブを滑りやすくする",
+   "knob": "摩擦",
+   "default_level": 0,
+   "levels": [
+    {
+     "level": 0,
+     "label": "1倍",
+     "file": "ice/0.json"
+    },
+    {
+     "level": 1,
+     "label": "0.3倍",
+     "file": "ice/1.json"
+    },
+    {
+     "level": 2,
+     "label": "0.1倍",
+     "file": "ice/2.json"
+    },
+    {
+     "level": 3,
+     "label": "0.03倍",
+     "file": "ice/3.json"
+    }
+   ]
+  },
+  {
+   "id": "noise",
+   "name": "センサーノイズ大",
+   "description": "キューブの位置の見え方をぶれさせる",
+   "knob": "ノイズ",
+   "default_level": 0,
+   "levels": [
+    {
+     "level": 0,
+     "label": "1倍",
+     "file": "noise/0.json"
+    },
+    {
+     "level": 1,
+     "label": "2倍",
+     "file": "noise/1.json"
+    },
+    {
+     "level": 2,
+     "label": "4倍",
+     "file": "noise/2.json"
+    }
+   ]
+  },
+  {
    "id": "push",
    "name": "外乱テスト",
    "description": "運ぶ途中で横から押す",
    "knob": "押す力",
-   "default_level": 2,
+   "default_level": 0,
    "levels": [
+    {
+     "level": 0,
+     "label": "0 N",
+     "file": "push/0.json"
+    },
+    {
+     "level": 1,
+     "label": "5 N",
+     "file": "push/1.json"
+    },
     {
      "level": 2,
      "label": "8 N",
@@ -33,6 +96,11 @@
      "level": 3,
      "label": "10 N",
      "file": "push/3.json"
+    },
+    {
+     "level": 4,
+     "label": "12 N",
+     "file": "push/4.json"
     }
    ]
   }

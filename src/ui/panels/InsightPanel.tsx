@@ -9,6 +9,7 @@ import {
   jointRows,
   morphismLabel,
   predictionVsResult,
+  selectionKind,
   stepAt,
 } from '../../domain/insight/model'
 import type { PredictionLevel } from '../../domain/insight/model'
@@ -31,6 +32,7 @@ export function InsightPanel({ source, t }: Props) {
   const step = stepAt(source.steps, t)
   const rows = candidateRows(step)
   const pvr = predictionVsResult(step, t)
+  const kind = selectionKind(step)
   const joints = jointRows(source, frame)
   const atEnd = t >= source.duration - 1e-6
   const placed = atEnd && source.outcome?.success === true
@@ -83,9 +85,17 @@ export function InsightPanel({ source, t }: Props) {
         </table>
       )}
 
+      {kind === 'recovery' && (
+        <p className="help">
+          {rows.length > 0 && rows.every((r) => r.vetoed)
+            ? 'どの候補も安全確認で外れたので、決まった手順でやり直しました。'
+            : '候補からは選ばず、決まった手順でやり直しました。'}
+        </p>
+      )}
+
       {pvr && (
         <Facts>
-          <Fact term="選んだ候補の見込み">
+          <Fact term={kind === 'recovery' ? 'やり直しの見込み' : '選んだ候補の見込み'}>
             <PredictionChip level={pvr.prediction} />
           </Fact>
           <Fact term="結果" alert={pvr.surprised}>
