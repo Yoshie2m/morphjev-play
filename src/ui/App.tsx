@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Badge } from './components'
+import { Explainer } from './explainer/Explainer'
 import { ControlPanel } from './panels/ControlPanel'
 import { InsightPanel } from './panels/InsightPanel'
 import { PlaybackBar } from './panels/PlaybackBar'
@@ -85,6 +86,8 @@ export function App() {
           {source && <InsightPanel source={source} t={clock.t} />}
         </aside>
       </main>
+
+      <Explainer />
     </div>
   )
 }
