@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Explainer, PAPER_URL } from '../src/ui/explainer/Explainer'
@@ -22,7 +24,8 @@ describe('下部の解説', () => {
   })
 
   it('評価に使うモデルの名前を出さない', () => {
-    expect(text).not.toMatch(/Jev|TypeSafe/i)
+    // morphjev の名前に含まれる小文字の jev は数えない
+    expect(text).not.toMatch(/Jev|TypeSafe/)
   })
 
   it('安全はコードの決まった規則が受け持つと書く', () => {
@@ -34,5 +37,12 @@ describe('下部の解説', () => {
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])
     expect(hrefs).toEqual([PAPER_URL])
     expect(html).not.toMatch(/github\.com\/Yoshie2m\/morphjev(?!-play)/i)
+  })
+})
+
+describe('用語集', () => {
+  it('評価に使うモデルの名前を出さない', () => {
+    const glossary = readFileSync(join(__dirname, '..', 'docs', 'glossary.md'), 'utf8')
+    expect(glossary).not.toMatch(/Jev|TypeSafe/)
   })
 })
