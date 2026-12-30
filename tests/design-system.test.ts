@@ -43,7 +43,7 @@ describe('デザインシステムの適用', () => {
   })
 
   it('名前は morphjev Play と書く（書かない形を使わない）', () => {
-    const files = ['index.html', 'src/ui/App.tsx', 'src/ui/panels/ControlPanel.tsx', 'src/ui/panels/InsightPanel.tsx', 'src/ui/panels/PlaybackBar.tsx']
+    const files = ['index.html', 'src/ui/App.tsx', 'src/ui/panels/ControlPanel.tsx', 'src/ui/panels/InsightPanel.tsx', 'src/ui/panels/PlaybackBar.tsx', 'src/ui/explainer/Explainer.tsx', 'src/ui/explainer/GapDiagram.tsx']
     for (const f of files) {
       expect(read(f), f).not.toMatch(/MorphJev|MORPHJEV|morphjev play\b|Morphjev Play/)
     }
