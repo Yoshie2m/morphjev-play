@@ -45,7 +45,9 @@ describe('公開する記録（morphjev の書き出し）', () => {
         expect(src.meta.placeholder).toBe(false)
         for (const s of src.steps) {
           for (const r of candidateRows(s)) expect(['high', 'mid', 'low']).toContain(r.prediction)
-          expect(predictionVsResult(s, s.tEnd)?.prediction).toMatch(/^(high|mid|low)$/)
+          // どの候補も安全確認で外れたステップは、選んだ候補がないので見込みもない。
+          const expected = s.selection ? ['high', 'mid', 'low'] : [null]
+          expect(expected).toContain(predictionVsResult(s, s.tEnd)?.prediction)
         }
       }
     }
