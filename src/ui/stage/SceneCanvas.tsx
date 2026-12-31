@@ -6,6 +6,8 @@ import type { FrameSource } from '../../domain/feed/model'
 import type { SceneVisual } from '../../domain/feed/scene'
 import { appStore, tick } from '../state/appStore'
 import { Bodies } from './Bodies'
+import { ConditionCues } from './ConditionCues'
+import { conditionCues } from './conditionCues'
 import { ForceArrows } from './ForceArrows'
 import type { CameraSync } from './cameraSync'
 import type { FrameRef } from './frameRef'
@@ -41,6 +43,7 @@ export default function SceneCanvas({ source, visual, view, playing, showGhost, 
   const colors = useStageColors()
   const frameRef = useMemo<FrameRef>(() => ({ current: source.frameAt(appStore.getState().clock.t) }), [source])
   const armGhostNames = source.ghostBodies
+  const cues = useMemo(() => conditionCues(source.meta), [source])
 
   return (
     <Canvas
@@ -63,6 +66,7 @@ export default function SceneCanvas({ source, visual, view, playing, showGhost, 
             <GeomMesh key={i} geom={g} colors={colors} />
           ))}
         </group>
+        <ConditionCues cues={cues} visual={visual} bodies={source.bodies} colors={colors} />
         <Bodies names={source.bodies} visual={visual} colors={colors} />
         {showGhost && armGhostNames.length > 0 && <Bodies names={armGhostNames} visual={visual} colors={colors} ghost />}
         <ForceArrows bodies={source.bodies} gripColor={colors.gripArrow} pushColor={colors.pushArrow} />
