@@ -25,48 +25,53 @@ export function ConditionCues({ cues, visual, bodies, colors }: Props) {
   )
 }
 
-/** 机の上面に重ねる、半透明の青白い氷の層。滑りやすいほど濃い。 */
+/**
+ * 机を氷に替える。机の箱を少し大きい氷の箱で包み、机の色そのものを水色にする。滑りやすいほど濃い水色。
+ * 上面は机の上面のすぐ上までで、キューブの底より下に収める。
+ */
 function IceLayer({ strength, visual, colors }: { strength: number; visual: SceneVisual; colors: StageColors }) {
   const table = visual.world.find((g) => g.role === 'table' && g.shape.kind === 'box')
   const texture = useMemo(() => iceTexture(), [])
+  const color = useMemo(() => new Color(colors.ice.weak).lerp(new Color(colors.ice.strong), strength), [colors.ice.weak, colors.ice.strong, strength])
   if (!table || table.shape.kind !== 'box') return null
   const [hx, hy, hz] = table.shape.halfExtents
-  // 机の箱の局所 z 軸が上（MuJoCo と同じ）。上面のすぐ上まで、薄い層を置く。キューブの底より下に収める。
-  const half = 0.0015
-  const center = hz + 0.0008 - half
+  // 机の箱の局所 z 軸が上（MuJoCo と同じ）。
+  const pad = 0.001
+  const top = hz + 0.0008
+  const bottom = -hz - pad
   return (
     <group position={table.position as [number, number, number]} quaternion={table.quaternion as [number, number, number, number]}>
-      <mesh position={[0, 0, center]} renderOrder={1}>
-        <boxGeometry args={[hx * 2, hy * 2, half * 2]} />
+      <mesh position={[0, 0, (top + bottom) / 2]} renderOrder={1}>
+        <boxGeometry args={[hx * 2 + pad * 2, hy * 2 + pad * 2, top - bottom]} />
         <meshPhysicalMaterial
-          color={colors.ice}
-          emissive={colors.ice}
-          emissiveIntensity={colors.dark ? 0.35 * strength : 0.12 * strength}
+          color={color}
+          emissive={color}
+          emissiveIntensity={colors.dark ? 0.45 : 0.25}
           map={texture}
-          roughness={0.06}
+          roughness={0.05}
           metalness={0}
           clearcoat={1}
-          clearcoatRoughness={0.04}
+          clearcoatRoughness={0.03}
           transparent
-          opacity={0.35 + 0.5 * strength}
-          depthWrite={false}
+          opacity={0.92}
         />
       </mesh>
     </group>
   )
 }
 
-/** 氷の筋。うすい白の線を斜めに引いた、くり返しの模様。 */
+/** 氷の筋。白い線を斜めに引いた、くり返しの模様。 */
 function iceTexture(): CanvasTexture | null {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  ctx.fillStyle = '#ffffff'
+  // 下地は白（色はマテリアルの色で付く）。筋は色の上で白く光って見えるよう、下地を少し暗くしておく。
+  ctx.fillStyle = '#e6e6e6'
   ctx.fillRect(0, 0, 256, 256)
   // 決まった並びの筋（毎回同じ模様にするため乱数は使わない）。
-  ctx.strokeStyle = 'rgba(150, 190, 215, 0.55)'
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'
   ctx.lineCap = 'round'
   const lines: [number, number, number, number, number][] = [
     [10, 40, 120, 10, 1.6], [60, 120, 200, 60, 1.2], [20, 200, 150, 140, 1.4], [140, 230, 250, 170, 1.0],
