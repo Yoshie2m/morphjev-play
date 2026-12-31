@@ -7,6 +7,7 @@ import type { SceneVisual } from '../../domain/feed/scene'
 import { appStore, tick } from '../state/appStore'
 import { Bodies } from './Bodies'
 import { ForceArrows } from './ForceArrows'
+import type { CameraSync } from './cameraSync'
 import type { FrameRef } from './frameRef'
 import { FrameRefContext } from './frameRef'
 import { GeomMesh } from './GeomMesh'
@@ -28,9 +29,15 @@ interface Props {
   readonly view: CameraView
   readonly playing: boolean
   readonly showGhost: boolean
+  /** 時計を進めるのはこの舞台か。並べて再生（006）では左だけが進め、右は読むだけ。 */
+  readonly drivesClock?: boolean
+  /** 並べて再生で、もう片方の舞台と視点をそろえる。 */
+  readonly cameraSync?: CameraSync
+  /** 画面の読み上げ向けの説明。並べて再生では左右どちらの舞台かを言う。 */
+  readonly label?: string
 }
 
-export default function SceneCanvas({ source, visual, view, playing, showGhost }: Props) {
+export default function SceneCanvas({ source, visual, view, playing, showGhost, drivesClock = true, cameraSync, label }: Props) {
   const colors = useStageColors()
   const frameRef = useMemo<FrameRef>(() => ({ current: source.frameAt(appStore.getState().clock.t) }), [source])
   const armGhostNames = source.ghostBodies
@@ -43,13 +50,14 @@ export default function SceneCanvas({ source, visual, view, playing, showGhost }
       dpr={[1, 2]}
       camera={{ position: OBLIQUE, fov: 40, near: 0.01, far: 20 }}
       gl={{ antialias: true }}
-      aria-hidden="true"
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
     >
       <color attach="background" args={[colors.background]} />
       <hemisphereLight args={[colors.dark ? '#c9ccd4' : '#ffffff', colors.dark ? '#16181d' : '#bdb9b0', colors.dark ? 1.2 : 1.6]} />
       <directionalLight position={[0.6, 1.2, 0.8]} intensity={colors.dark ? 1.2 : 1.8} />
       <FrameRefContext.Provider value={frameRef}>
-        <Ticker source={source} frameRef={frameRef} />
+        <Ticker source={source} frameRef={frameRef} drivesClock={drivesClock} />
         <group name="world">
           {visual.world.map((g, i) => (
             <GeomMesh key={i} geom={g} colors={colors} />
@@ -59,17 +67,17 @@ export default function SceneCanvas({ source, visual, view, playing, showGhost }
         {showGhost && armGhostNames.length > 0 && <Bodies names={armGhostNames} visual={visual} colors={colors} ghost />}
         <ForceArrows bodies={source.bodies} gripColor={colors.gripArrow} pushColor={colors.pushArrow} />
         <ToolTrail points={source.toolTrail()} color={colors.trail} />
-        <CameraRig view={view} frameRef={frameRef} />
+        <CameraRig view={view} frameRef={frameRef} sync={cameraSync} />
       </FrameRefContext.Provider>
     </Canvas>
   )
 }
 
 /** 時計を進め、今のフレームを 1 回だけ求める。 */
-function Ticker({ source, frameRef }: { source: FrameSource; frameRef: FrameRef }) {
+function Ticker({ source, frameRef, drivesClock }: { source: FrameSource; frameRef: FrameRef; drivesClock: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
   useFrame((_, delta) => {
-    tick(delta)
+    if (drivesClock) tick(delta)
     frameRef.current = source.frameAt(appStore.getState().clock.t)
   }, -1)
   // 止まっているときに時刻やエピソードが変わったら描き直す。
@@ -77,10 +85,33 @@ function Ticker({ source, frameRef }: { source: FrameSource; frameRef: FrameRef 
   return null
 }
 
-function CameraRig({ view, frameRef }: { view: CameraView; frameRef: FrameRef }) {
+function CameraRig({ view, frameRef, sync }: { view: CameraView; frameRef: FrameRef; sync?: CameraSync }) {
   const controls = useRef<ElementRef<typeof OrbitControls> | null>(null)
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
+  const self = useMemo(() => ({}), [])
+  const applying = useRef(false)
+
+  // 並べて再生：もう片方の舞台で動かした視点を写す。手先の視点はそれぞれの手を追う。
+  useEffect(() => {
+    if (!sync) return
+    return sync.subscribe((from, position, target) => {
+      if (from === self || view === 'hand') return
+      applying.current = true
+      camera.position.set(...position)
+      controls.current?.target.set(...target)
+      controls.current?.update()
+      applying.current = false
+      invalidate()
+    })
+  }, [sync, self, view, camera, invalidate])
+
+  const onChange = () => {
+    if (!sync || applying.current || view === 'hand') return
+    const t = controls.current?.target
+    if (!t) return
+    sync.publish(self, [camera.position.x, camera.position.y, camera.position.z], [t.x, t.y, t.z])
+  }
 
   useEffect(() => {
     const c = controls.current
@@ -113,6 +144,7 @@ function CameraRig({ view, frameRef }: { view: CameraView; frameRef: FrameRef })
       minDistance={0.15}
       maxDistance={2}
       maxPolarAngle={Math.PI * 0.49}
+      onChange={onChange}
     />
   )
 }

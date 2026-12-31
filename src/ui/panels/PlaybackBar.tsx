@@ -15,12 +15,16 @@ interface Props {
   readonly onView: (v: CameraView) => void
   readonly showGhost: boolean
   readonly onGhost: (on: boolean) => void
+  /** 並べて再生（006）のとき。射の帯と結果は左右の舞台の下に出すので、ここでは出さない。 */
+  readonly compare?: boolean
 }
 
 /** 再生・一時停止、速度、射ごとの帯つきの時間軸、視点。 */
-export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }: Props) {
-  const segments = timelineSegments(source)
-  const d = source.duration || 1
+export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost, compare = false }: Props) {
+  const segments = compare ? [] : timelineSegments(source)
+  // 時間軸の長さは時計に合わせる（並べて再生では長い方の記録）。
+  const duration = clock.duration
+  const d = duration || 1
   return (
     <div className="playback">
       <div className="playback-row">
@@ -47,14 +51,14 @@ export function PlaybackBar({ source, clock, view, onView, showGhost, onGhost }:
             max={d}
             step={0.01}
             value={clock.t}
-            valueText={`${clockText(clock.t)} / ${clockText(source.duration)}`}
+            valueText={`${clockText(clock.t)} / ${clockText(duration)}`}
             onChange={seekTo}
           />
         </div>
         <span className="time" aria-hidden="true">
-          {clockText(clock.t)} / {clockText(source.duration)}
+          {clockText(clock.t)} / {clockText(duration)}
         </span>
-        {source.outcome && (
+        {!compare && source.outcome && (
           <Badge tone={source.outcome.success ? 'strong' : 'alert'}>{source.outcome.success ? '結果：成功' : '結果：失敗'}</Badge>
         )}
       </div>

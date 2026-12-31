@@ -4,7 +4,8 @@ import type { SceneVisual } from '../../domain/feed/scene'
 import type { Clock, Speed } from '../../domain/playback/clock'
 import { advance, createClock, seek, setPlaying, setSpeed, switchEpisode } from '../../domain/playback/clock'
 import type { Catalog, Selection } from '../../domain/scenario/model'
-import { episodeFile, findPreset, initialSelection, selectLevel, selectPreset } from '../../domain/scenario/model'
+import { pairProblems } from '../../domain/insight/compare'
+import { comparisonPair, episodeFile, findPreset, initialSelection, selectLevel, selectPreset } from '../../domain/scenario/model'
 import { loadCatalog, loadEpisode, loadVisual, prefetchEpisode } from '../feed/loaders'
 
 // 画面全体の状態。ドメインの純粋な関数（clock、scenario）を呼んで状態を進めるだけにする。
@@ -14,11 +15,20 @@ export interface AppState {
   readonly catalog: Catalog | null
   readonly visual: SceneVisual | null
   readonly selection: Selection | null
+  /** 1 つの再生では今の記録。並べて再生（006）では左の記録。 */
   readonly source: FrameSource | null
+  /** 並べて再生のときの右の記録。1 つの再生では null。 */
+  readonly compareSource: FrameSource | null
+  /** 並べて比べるを選んでいるか。 */
+  readonly compare: boolean
+  /** 判断パネルに出す側。 */
+  readonly insightSide: Side
   readonly clock: Clock
   readonly loading: boolean
   readonly error: string | null
 }
+
+export type Side = 'left' | 'right'
 
 type Listener = () => void
 
@@ -31,6 +41,9 @@ let state: AppState = {
   visual: null,
   selection: null,
   source: null,
+  compareSource: null,
+  compare: false,
+  insightSide: 'left',
   // 動きを減らす設定のときは、自分で再生を押すまで止めておく。
   clock: createClock(0, { playing: !prefersReducedMotion }),
   loading: true,
@@ -106,16 +119,58 @@ async function showSelection(selection: Selection): Promise<void> {
   if (!catalog) return
   const token = ++loadToken
   set({ selection, loading: true, error: null })
+  const pair = state.compare ? comparisonPair(catalog, selection) : null
   try {
-    const source = await loadEpisode(episodeFile(catalog, selection))
-    if (token !== loadToken) return // もっと新しい選択がある
-    const clock = state.source ? switchEpisode(state.clock, source.duration) : { ...state.clock, duration: source.duration }
-    set({ source, clock, loading: false })
+    if (pair) {
+      const [left, right] = await Promise.all([loadEpisode(pair.left.file), loadEpisode(pair.right.file)])
+      if (token !== loadToken) return
+      const problems = pairProblems(left.meta, right.meta)
+      if (problems.length > 0) {
+        // 比べる点以外が違う組は並べない（006 の Edge Cases）。1 つの再生に戻す。
+        const source = await loadEpisode(episodeFile(catalog, selection))
+        if (token !== loadToken) return
+        set({
+          source,
+          compareSource: null,
+          compare: false,
+          clock: switchClock(source.duration),
+          loading: false,
+          error: `この組は条件（${problems.join('、')}）が左右で違うので、並べて比べられません。`,
+        })
+        return
+      }
+      set({ source: left, compareSource: right, clock: switchClock(Math.max(left.duration, right.duration)), loading: false })
+    } else {
+      const source = await loadEpisode(episodeFile(catalog, selection))
+      if (token !== loadToken) return // もっと新しい選択がある
+      set({ source, compareSource: null, clock: switchClock(source.duration), loading: false })
+    }
     // 同じプリセットの他の段階を先に読み、スライダーを動かしたらすぐ切り替わるようにする。
-    findPreset(catalog, selection.presetId)?.levels.forEach((l) => prefetchEpisode(l.file))
+    findPreset(catalog, selection.presetId)?.levels.forEach((l) => {
+      if (pair) Object.values(l.files).forEach(prefetchEpisode)
+      else prefetchEpisode(l.file)
+    })
   } catch (e) {
     if (token === loadToken) set({ loading: false, error: errorText(e) })
   }
+}
+
+/** 記録を替えたときの時計。同じ時刻から続ける。 */
+function switchClock(duration: number): Clock {
+  return state.source ? switchEpisode(state.clock, duration) : { ...state.clock, duration }
+}
+
+/** 並べて比べる（006）を入れる・切る。今の組と時刻はそのまま。 */
+export function setCompare(on: boolean): void {
+  if (!state.catalog || !state.selection || state.compare === on) return
+  if (on && !comparisonPair(state.catalog, state.selection)) return
+  set({ compare: on, insightSide: 'left' })
+  void showSelection(state.selection)
+}
+
+/** 判断パネルに出す側を選ぶ。 */
+export function chooseInsightSide(side: Side): void {
+  set({ insightSide: side })
 }
 
 export function choosePreset(presetId: string): void {
