@@ -15,7 +15,7 @@ DDD の考え方で、morphjev Play の境界づけられたコンテキスト�
 | Feed | `Episode`（メタ情報、体と関節の名前、フレーム列、ステップ列、結果） | `Frame`、`BodyPose`（位置と向き）、`JointReading`（指令と実際）、`SimTime` | 時刻からフレームとステップを返す `FrameSource` ポート（`frameAt(t)`、`stepAt(t)`） | 腐敗防止層：`MorphjevEpisodeTranslator`（書き出した記録 → `Episode`）、`MujocoWasmSource`（段階2） |
 | Playback | `PlaybackSession` | `PlaybackSpeed`（0.5 倍 / 1 倍）、`PlayState`、再生範囲 | 再生、一時停止、時刻へ移動、プリセットを替えても同じ時刻を保つ | なし（Feed のポートだけを使う） |
 | Insight | `StepView`（読み取り専用のモデル） | `Candidate`、`Selection`、`PredictionVsOutcome` | 今のステップの候補と選択、予測と結果の比較を組み立てる | 公開してよい項目だけを通す規則（§4） |
-| Stage | 集約なし（画面側だけ） | `CameraView`（斜め / 上 / 手先）、力の矢印の倍率 | 今のフレームを置く、ゴーストと軌跡を描く | Three.js と react-three-fiber |
+| Stage | 集約なし（画面側だけ） | `CameraView`（斜め / 上 / 手先）、力の矢印の倍率 | 今のフレームを置く、ゴーストと軌跡を描く、記録の条件を見た目で示す（氷の机、ぶれの雲） | Three.js と react-three-fiber |
 
 ドメインイベント案：`PresetSelected`、`LevelSelected`、`Seeked`、`StepEntered`（判断パネルの更新の合図）。
 

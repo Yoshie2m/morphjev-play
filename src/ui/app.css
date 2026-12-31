@@ -163,6 +163,21 @@
   background: var(--ink-muted);
   opacity: 0.35;
 }
+/* 氷の上（007）：机に重ねる氷の板。色は舞台と同じ値を StageLegend から渡す。 */
+.legend-ice {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: calc(var(--radius-sm) / 4);
+  border: 1px solid var(--border);
+}
+/* センサーノイズ大（007）：ぶれの雲。中ほどが濃く、ふちがぼやける。 */
+.legend-noise {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: radial-gradient(circle, var(--play) 0%, transparent 72%);
+  opacity: 0.8;
+}
 
 /* ---------- 再生 ---------- */
 .playback {

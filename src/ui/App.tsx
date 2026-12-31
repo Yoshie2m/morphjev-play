@@ -10,6 +10,7 @@ import { CompareStrip } from './panels/CompareStrip'
 import { ControlPanel } from './panels/ControlPanel'
 import { InsightPanel } from './panels/InsightPanel'
 import { PlaybackBar } from './panels/PlaybackBar'
+import { StageLegend } from './panels/StageLegend'
 import { createCameraSync } from './stage/cameraSync'
 import type { CameraSync } from './stage/cameraSync'
 import type { CameraView } from './stage/views'
@@ -151,9 +152,7 @@ function StageCard({ source, visual, view, playing, showGhost, error, cameraSync
       )}
       <p className="stage-caption">
         {label ? <strong className="stage-variant">{label}</strong> : source.meta.label}
-        <span className="legend">
-          <span className="legend-ghost" /> ゴースト＝指令した姿勢
-        </span>
+        <StageLegend meta={source.meta} />
       </p>
     </div>
   )

@@ -14,7 +14,14 @@ export interface StageColors {
   readonly trail: string
   readonly gripArrow: string
   readonly pushArrow: string
+  /** 氷の上（007）の机に重ねる氷の色。 */
+  readonly ice: string
+  /** センサーノイズ大（007）のぶれの雲の色。 */
+  readonly noiseCloud: string
 }
+
+/** 氷の青白さ（007）。デザインシステムに無い色なので、舞台と凡例で同じ値を使うためにここに置く。 */
+export const ICE_COLOR = { light: '#cbe6f5', dark: '#9cc9e4' } as const
 
 function cssVar(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback
@@ -35,6 +42,10 @@ function read(): StageColors {
     trail: cssVar('--ink-muted', '#5b5e66'),
     gripArrow: cssVar('--ink', '#16181d'),
     pushArrow: cssVar('--play-strong', '#b03808'),
+    // 氷の青白さはデザインシステムに無い色。机の色に重ねたとき氷と分かる、うすい青にしている。
+    ice: dark ? ICE_COLOR.dark : ICE_COLOR.light,
+    // ぶれの雲は青いキューブと見分けられるよう、デザインシステムのアクセント色にする。
+    noiseCloud: cssVar('--play', '#ff5a1f'),
   }
 }
 
