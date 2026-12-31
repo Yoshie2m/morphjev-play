@@ -13,7 +13,7 @@ export function StageLegend({ meta }: { meta: EpisodeMeta }) {
       {cues.map((c) => (
         <span key={c.kind} className="legend">
           {/* 氷の色はデザインシステムに無いので、舞台と同じ値をここで渡す。 */}
-          <span className={`legend-${c.kind}`} style={c.kind === 'ice' ? { background: ICE_COLOR.light } : undefined} /> {c.text}
+          <span className={`legend-${c.kind}`} style={c.kind === 'ice' ? { background: ICE_COLOR.light.strong } : undefined} /> {c.text}
         </span>
       ))}
     </>

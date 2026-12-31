@@ -52,7 +52,7 @@ function noiseCloudCue(preset: string, scale: number | null): NoiseCloudCue | nu
 /** 舞台の下の凡例に出す言葉。数値や倍率は入れない（憲法 III）。 */
 export function cueLegends(cues: ConditionCues): readonly { readonly kind: 'ice' | 'noise'; readonly text: string }[] {
   const out: { kind: 'ice' | 'noise'; text: string }[] = []
-  if (cues.ice) out.push({ kind: 'ice', text: '青白い机＝滑りやすい机' })
+  if (cues.ice) out.push({ kind: 'ice', text: '水色の机＝氷のように滑りやすい机' })
   if (cues.noiseCloud) out.push({ kind: 'noise', text: 'もや＝ロボットに見えるキューブの位置のばらつき' })
   return out
 }
