@@ -4,6 +4,7 @@
 // どちらも、問題があれば理由を出して止まる（終了コード 1）。Cloudflare ではビルドが失敗し、デプロイまで進まない。
 import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { pairMetaProblems, variantOf } from './pair-meta.mjs'
 
 const ROOT = join(import.meta.dirname, '..')
 const mode = process.argv[2]
@@ -51,8 +52,38 @@ function before() {
         continue
       }
       if (isPlaceholder(readJson(file))) problems.push(`${relative(ROOT, file)} が仮データです`)
+      checkPair(episodes, catalog, preset, level)
     }
   }
+}
+
+// 並べて再生（specs/006-side-by-side-compare FR-009）：左右の記録は、選び方のほかは同じ条件でなければならない。
+function checkPair(episodes, catalog, preset, level) {
+  const variants = catalog?.variants ?? []
+  if (!level.files || variants.length === 0) return
+  if (variants.length !== 2) {
+    problems.push(`episodes/index.json の variants は 2 つにしてください（今は ${variants.length} つ）`)
+    return
+  }
+  const metas = []
+  for (const v of variants) {
+    const rel = level.files[v.id]
+    if (!rel) {
+      problems.push(`${preset.id} の段階 ${level.level} に ${v.id} の記録の場所がありません`)
+      return
+    }
+    const file = join(episodes, String(rel))
+    if (!existsSync(file)) {
+      problems.push(`エピソード ${relative(ROOT, file)} がありません（${preset.id} の段階 ${level.level}、${v.id}）`)
+      return
+    }
+    const json = readJson(file)
+    if (isPlaceholder(json)) problems.push(`${relative(ROOT, file)} が仮データです`)
+    if (variantOf(json?.meta) !== v.id) problems.push(`${relative(ROOT, file)} は ${v.id} の記録ではありません（${variantOf(json?.meta)}）`)
+    metas.push(json?.meta)
+  }
+  const diff = pairMetaProblems(metas[0], metas[1])
+  if (diff.length) problems.push(`${preset.id} の段階 ${level.level} の左右の記録で、条件（${diff.join('、')}）が違います`)
 }
 
 function after() {

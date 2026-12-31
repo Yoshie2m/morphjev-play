@@ -2,6 +2,18 @@
  "schema_version": "demo-0.2.0",
  "placeholder": false,
  "default_preset": "normal",
+ "variants": [
+  {
+   "id": "rule",
+   "name": "決まった規則で選ぶ",
+   "description": "安全確認を通った候補から、先読みの見込み、進み具合、まわりとの間合い、かかる時間を、いつも同じ決まりで比べて選びます。"
+  },
+  {
+   "id": "evaluator",
+   "name": "評価役が選ぶ",
+   "description": "安全確認を通った候補から、評価役が型付きの判断で選びます。"
+  }
+ ],
  "presets": [
   {
    "id": "normal",
@@ -13,7 +25,11 @@
     {
      "level": 0,
      "label": "基準",
-     "file": "normal/0.json"
+     "file": "normal/0.json",
+     "files": {
+      "rule": "rule/normal/0.json",
+      "evaluator": "normal/0.json"
+     }
     }
    ]
   },
@@ -27,22 +43,38 @@
     {
      "level": 0,
      "label": "1倍",
-     "file": "ice/0.json"
+     "file": "ice/0.json",
+     "files": {
+      "rule": "rule/ice/0.json",
+      "evaluator": "ice/0.json"
+     }
     },
     {
      "level": 1,
      "label": "0.3倍",
-     "file": "ice/1.json"
+     "file": "ice/1.json",
+     "files": {
+      "rule": "rule/ice/1.json",
+      "evaluator": "ice/1.json"
+     }
     },
     {
      "level": 2,
      "label": "0.1倍",
-     "file": "ice/2.json"
+     "file": "ice/2.json",
+     "files": {
+      "rule": "rule/ice/2.json",
+      "evaluator": "ice/2.json"
+     }
     },
     {
      "level": 3,
      "label": "0.03倍",
-     "file": "ice/3.json"
+     "file": "ice/3.json",
+     "files": {
+      "rule": "rule/ice/3.json",
+      "evaluator": "ice/3.json"
+     }
     }
    ]
   },
@@ -56,17 +88,29 @@
     {
      "level": 0,
      "label": "1倍",
-     "file": "noise/0.json"
+     "file": "noise/0.json",
+     "files": {
+      "rule": "rule/noise/0.json",
+      "evaluator": "noise/0.json"
+     }
     },
     {
      "level": 1,
      "label": "2倍",
-     "file": "noise/1.json"
+     "file": "noise/1.json",
+     "files": {
+      "rule": "rule/noise/1.json",
+      "evaluator": "noise/1.json"
+     }
     },
     {
      "level": 2,
      "label": "4倍",
-     "file": "noise/2.json"
+     "file": "noise/2.json",
+     "files": {
+      "rule": "rule/noise/2.json",
+      "evaluator": "noise/2.json"
+     }
     }
    ]
   },
@@ -80,27 +124,47 @@
     {
      "level": 0,
      "label": "0 N",
-     "file": "push/0.json"
+     "file": "push/0.json",
+     "files": {
+      "rule": "rule/push/0.json",
+      "evaluator": "push/0.json"
+     }
     },
     {
      "level": 1,
      "label": "5 N",
-     "file": "push/1.json"
+     "file": "push/1.json",
+     "files": {
+      "rule": "rule/push/1.json",
+      "evaluator": "push/1.json"
+     }
     },
     {
      "level": 2,
      "label": "8 N",
-     "file": "push/2.json"
+     "file": "push/2.json",
+     "files": {
+      "rule": "rule/push/2.json",
+      "evaluator": "push/2.json"
+     }
     },
     {
      "level": 3,
      "label": "10 N",
-     "file": "push/3.json"
+     "file": "push/3.json",
+     "files": {
+      "rule": "rule/push/3.json",
+      "evaluator": "push/3.json"
+     }
     },
     {
      "level": 4,
      "label": "12 N",
-     "file": "push/4.json"
+     "file": "push/4.json",
+     "files": {
+      "rule": "rule/push/4.json",
+      "evaluator": "push/4.json"
+     }
     }
    ]
   }
