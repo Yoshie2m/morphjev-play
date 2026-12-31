@@ -110,6 +110,20 @@ export function candidateRows(step: Step | null): CandidateRow[] {
   }))
 }
 
+/**
+ * そのステップの動作を、何が決めたか。
+ * candidate：候補から選んだ。recovery：どの候補も選べず、決まった手順のやり直しに切り替えた。
+ * none：選んだものがない（どの候補も安全確認で外れ、止まった）。
+ */
+export type SelectionKind = 'candidate' | 'recovery' | 'none'
+
+export function selectionKind(step: Step | null): SelectionKind {
+  const sel = step?.selection
+  if (!step || !sel) return 'none'
+  if (sel.by === 'recovery') return 'recovery'
+  return step.candidates.some((c) => c.id === sel.candidateId) ? 'candidate' : 'recovery'
+}
+
 export interface PredictionVsResult {
   readonly prediction: PredictionLevel | null
   /** 事後条件を満たしたか。実行が終わるまでは null。 */
